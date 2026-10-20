@@ -29,6 +29,10 @@ TRAIN_LOG = 'train_log.json'
 GATE_LOG = 'gate_log.json'      # every arrival (gate_scope arrival) or training sample (sample) the
                                 # loss gate saw, trained or skipped
 BREAKER_LOG = 'breaker_log.json'  # every unit the breaker measured: window median, reference, tripped
+ARRIVAL_LOG = 'arrival_log.json'    # one row per distinct arrival: every gate's verdict, the outcome, the
+                                    # window a unit trained on, the target's loss before training
+ROTATION_LOG = 'rotation_log.json'  # rot_gate: every arrival's own / look-ahead rotation rate, reference,
+                                    # latch state and event
 
 
 def make_record(arm_out, split_at):
@@ -119,6 +123,12 @@ def run_online_adapt(runner, online_cfg, e2e_cfg, adapt_out, ckpt_dir, arm_out, 
         if trainer.breaker_log:
             json.dump(trainer.breaker_log, open(f'{adapt_out}/{BREAKER_LOG}', 'w'))
             print(f'breaker log in {adapt_out}/{BREAKER_LOG}')
+        if trainer.arrival_log:
+            json.dump(trainer.arrival_log, open(f'{adapt_out}/{ARRIVAL_LOG}', 'w'))
+            print(f'arrival log in {adapt_out}/{ARRIVAL_LOG}')
+        if trainer.rotgate is not None and trainer.rotgate.log:
+            json.dump(trainer.rotgate.log, open(f'{adapt_out}/{ROTATION_LOG}', 'w'))
+            print(f'rotation log in {adapt_out}/{ROTATION_LOG}')
     finally:
         prior.release()          # in a finally: a crashed run otherwise strands ~2.5 GB
     free_vram('online adapt')

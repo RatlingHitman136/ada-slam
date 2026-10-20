@@ -34,6 +34,14 @@ GATE_SCOPES = ('arrival', 'sample')
 # What the tracker is served while the unit breaker is tripped - see OnlineConfig.breaker_serve.
 BREAKER_SERVES = ('adapted', 'base')
 
+# Which arrivals get a unit at all - see OnlineConfig.select_policy. 'all' is every arrival, the only
+# behaviour before the field existed.
+SELECT_POLICIES = ('all', 'every_k', 'first_n')
+# The rotation gate - see OnlineConfig.rot_gate.
+ROT_GATES = ('off', 'observe', 'on')
+# Where a unit's training window comes from - see OnlineConfig.window_source.
+WINDOW_SOURCES = ('recent', 'accepted')
+
 
 @dataclass(frozen=True)
 class OnlineConfig:
@@ -370,6 +378,35 @@ class OnlineConfig:
     # the model SERVED through the collapse is what is left between those arms.
     breaker_serve: str           # 'adapted' | 'base'
 
+    # ---------------------------------------------------------------- arrival selection
+    # WHICH arrivals get a unit, before the rotation gate, the loss gate and the breaker see them. 'all'
+    # trains every one - the behaviour before this field existed, and select() returns before counting
+    # anything. 'every_k' trains every select_k-th arrival (the unit-count control for any gate that
+    # skips units), 'first_n' the first select_n units and then never again (the adapted model keeps
+    # serving). A skipped arrival still enters the 'recent' window of the next unit, so the saving is
+    # units, not keyframes seen.
+    select_policy: str           # 'all' | 'every_k' | 'first_n'
+    select_k: int                # every_k ONLY: train when this many arrivals have passed since the last unit
+    select_n: int                # first_n ONLY: units trained before adaptation stops for good
+
+    # ---------------------------------------------------------------- the rotation gate
+    # No adaptation through a turn (online/rotation.py). The target is `lag` keyframes behind the newest,
+    # so a turn is seen in those keyframes before the target reaches it. The signal is the NET rotation
+    # angle from the target to the newest keyframe (axis-angle magnitude: any axis, no gravity needed),
+    # with ABSOLUTE thresholds - a relative reference froze at a calm warm-up's level on street_03 and
+    # never released. Offline replay at 30 / 15 deg: street_02 2-7 % of arrivals blocked, street_01/03
+    # 56-59 % (they turn far more).
+    rot_gate: str                # 'off' | 'observe' (latch runs and logs, never blocks) | 'on'
+    rot_on_deg: float            # block when the net look-ahead rotation exceeds this, degrees
+    rot_off_deg: float           # release after rot_clear arrivals below this, degrees
+    rot_clear: int               # consecutive calm arrivals needed to release
+    # WHERE A UNIT'S WINDOW COMES FROM. 'recent' = the last window_size SLOTS hi-window+1..hi, whatever
+    # any gate said about them - the behaviour before this field existed. 'accepted' = the last
+    # window_size keyframes whose arrival passed EVERY gate (target.py:AcceptedPool), so a keyframe any
+    # gate refused is never trained on, now or later, and after a refused stretch the window reaches
+    # back past it instead of filling with it. 'wonline' only.
+    window_source: str
+
     # ---------------------------------------------------------------- output
     checkpoint_every_kf: int     # 0 = off; N = a full loadable adapter dir every N adapted units
 
@@ -560,6 +597,26 @@ class OnlineConfig:
         if self.breaker_serve == 'base' and self.breaker_k <= 0:
             raise ValueError("breaker_serve='base' with breaker_k=0 does nothing: the breaker never trips, "
                              "so VGGT-base is never served. Set breaker_k, or breaker_serve 'adapted'.")
+        if self.select_policy not in SELECT_POLICIES:
+            raise ValueError(f'select_policy={self.select_policy!r} is not one of {SELECT_POLICIES}')
+        if self.select_policy == 'every_k' and self.select_k < 2:
+            raise ValueError(f'select_k={self.select_k} under every_k must be >= 2 (1 is every '
+                             f"arrival - say select_policy 'all')")
+        if self.select_policy == 'first_n' and self.select_n < 1:
+            raise ValueError(f'select_n={self.select_n} under first_n must be >= 1')
+        if self.rot_gate not in ROT_GATES:
+            raise ValueError(f'rot_gate={self.rot_gate!r} is not one of {ROT_GATES}')
+        if not 0.0 < self.rot_off_deg <= self.rot_on_deg < 180.0:
+            raise ValueError(f'rot_off_deg={self.rot_off_deg} and rot_on_deg={self.rot_on_deg} need '
+                             f'0 < off <= on < 180: the release sits at or below the trigger, or the latch '
+                             f'chatters, and a net rotation angle never exceeds 180')
+        if self.rot_clear < 1:
+            raise ValueError(f'rot_clear={self.rot_clear} must be >= 1')
+        if self.window_source not in WINDOW_SOURCES:
+            raise ValueError(f'window_source={self.window_source!r} is not one of {WINDOW_SOURCES}')
+        if self.window_source == 'accepted' and self.adapt_style != 'wonline':
+            raise ValueError("window_source='accepted' needs adapt_style 'wonline' - under 'online' the "
+                             'window is the arrival alone, so there is nothing to choose')
         for name in ('gate_lo', 'gate_hi'):
             if getattr(self, name) < 0:
                 raise ValueError(f'{name}={getattr(self, name)} must be >= 0 (0 = off)')

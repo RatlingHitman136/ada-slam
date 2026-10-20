@@ -13,6 +13,8 @@ Two things about that state are load-bearing:
   * poses/disps must be SLICED to counter.value before depth_filter sees them, or trailing
     keyframes agree with unused buffer slots still holding disps = 1.0 (extract/export.py:33-35).
 """
+from collections import deque
+
 import cv2
 import numpy as np
 import torch
@@ -45,6 +47,40 @@ def unit_keyframes(video, cfg):
     if cfg.adapt_style == 'wonline':
         return list(range(max(0, hi - cfg.window_size + 1), hi + 1))
     return [hi]
+
+
+class AcceptedPool:
+    """The keyframes every gate accepted, newest last - the window under window_source 'accepted'.
+
+    A target enters only when its arrival passed every gate, so a refused keyframe is never trained on,
+    now or in any later window, and after a refused stretch (a turn) the window stays full by reaching
+    back past it. Held as run-relative TIMESTAMPS and resolved to slots on every call: pruning shifts
+    slots and can remove a keyframe altogether, which then simply drops out. Bounded at 4 x size so a
+    few pruned entries cannot leave the window short.
+    """
+
+    def __init__(self, size):
+        self.size = size
+        self.ts = deque(maxlen=4 * size)
+        self.n_added = 0
+
+    def add(self, ts):
+        self.ts.append(float(ts))
+        self.n_added += 1
+
+    def window(self, video, extra_ts=None):
+        """Slots of the newest `size` pooled keyframes still in the map (+ `extra_ts`, the candidate
+        not yet added), ascending - the shape unit_keyframes returns."""
+        t = video.tstamp[:video.counter.value]
+        want = list(self.ts) + ([float(extra_ts)] if extra_ts is not None else [])
+        slots = []
+        for ts in reversed(want):
+            hit = (t == ts).nonzero()
+            if len(hit):
+                slots.append(int(hit[0].item()))
+                if len(slots) >= self.size:
+                    break
+        return sorted(set(slots))
 
 
 

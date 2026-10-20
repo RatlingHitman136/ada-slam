@@ -16,7 +16,8 @@ import torch
 from ..adapt.losses import depth_loss, mean_scale, median_scale, pose_loss, relative_loss
 from ..adapt.trainer import batches_of
 
-from .target import LiveSampler, unit_keyframes
+from .rotation import RotationGate
+from .target import AcceptedPool, LiveSampler, unit_keyframes
 
 
 class LiveTrainer:
@@ -67,6 +68,21 @@ class LiveTrainer:
         self._breaker_ref = []
         self.breaker_tripped = False  # the LATEST verdict - OnlineVggtPrior serves VGGT-base on it under
                                       # breaker_serve 'base'; False until the breaker first trips
+        # arrival selection (online/config.py:select_policy): arrivals since the last unit, and whether any
+        # unit has trained yet (every_k always trains the first arrival it sees)
+        self._sel_since = 0        # arrivals since the last unit, this one included
+        self._sel_trained = False
+        self.n_selected = 0
+        self.n_skipped_select = {}
+        # the rotation gate (online/rotation.py) and the accepted-keyframe pool (target.py:AcceptedPool).
+        # Neither exists at their off values, so the pre-field path runs untouched.
+        self.rotgate = RotationGate(cfg, self.frame) if cfg.rot_gate != 'off' else None
+        self.pool = AcceptedPool(cfg.window_size) if cfg.window_source == 'accepted' else None
+        # ONE ROW PER DISTINCT ARRIVAL, whatever happened to it: every gate's verdict in order, how it
+        # ended, the window a unit trained on, and - when the rotation gate is on or observing - the
+        # adapter's loss on the target BEFORE any training, blocked arrivals included (no training sample
+        # is ever logged for those). Written as arrival_log.json.
+        self.arrival_log = []
         self.t0 = time.time()
 
     # ---------------------------------------------------------------- frames
@@ -172,6 +188,31 @@ class LiveTrainer:
               f'{"n/a" if val is None else f"{val:.4f}"} ({verdict})')
         return False
 
+    # ---------------------------------------------------------------- arrival selection
+
+    def select(self, video, kfs, frame):
+        """select_policy: does this arrival get a unit at all?
+
+        Before the rotation gate, the loss gate and the breaker, so an arrival it skips costs none of
+        their forwards. Under 'all' it returns before counting anything - the pre-field path.
+        """
+        cfg = self.cfg
+        if cfg.select_policy == 'all':
+            return True
+        self._sel_since += 1
+        verdict = 'train'
+        if cfg.select_policy == 'every_k':
+            if self._sel_trained and self._sel_since < cfg.select_k:
+                verdict = 'skip'
+        elif cfg.select_policy == 'first_n':
+            if self.units >= cfg.select_n:
+                verdict = 'skip'
+        if verdict == 'train':
+            self.n_selected += 1
+            return True
+        self.n_skipped_select[verdict] = self.n_skipped_select.get(verdict, 0) + 1
+        return False
+
     def breaker(self, video, kfs, frame):
         """breaker_k: may this arrival's unit train, or has its whole window gone bad? Logged either way.
 
@@ -265,19 +306,60 @@ class LiveTrainer:
             return None
         self.last_tstamp = tstamp
 
+        # arrival selection first: an arrival it skips costs neither the gate's nor the breaker's forwards
+        hi = kfs[-1]
+        rec = {'frame': int(tstamp), 'unit': self.units, 'slot': int(hi),
+               'counter': int(video.counter.value)}
+        self.arrival_log.append(rec)
+        if self.rotgate is not None:
+            # measured before any gate acts, so it exists for blocked arrivals too
+            rec['raw_before'], rec['rel_before'] = None, None
+            rel, raw = self.gate_value(video, hi)
+            rec['rel_before'], rec['raw_before'] = rel, raw
+        if not self.select(video, kfs, int(tstamp)):
+            rec.update(select='skip', outcome='skipped_select')
+            return None
+        rec['select'] = 'pass'
+        # the rotation gate: no unit while a turn is in the look-ahead or still under way. Before the loss
+        # gate and the breaker, so a blocked arrival costs neither of their forwards.
+        if self.rotgate is not None:
+            ok = self.rotgate.check(video, hi, int(tstamp), self.units)
+            last = self.rotgate.log[-1]
+            rec.update(rotation='block' if last['blocked'] else 'pass', rot_net_deg=last['net_deg'],
+                       rot_event=last['event'])
+            if not ok:
+                rec['outcome'] = 'blocked_rotation'
+                return None
+        # window_source 'accepted': the window is the pool of keyframes every gate accepted, plus this
+        # target as a CANDIDATE - it joins the pool only once the loss gate and the breaker pass below,
+        # so a keyframe any gate refuses never reaches a later window either
+        hi_ts = float(video.tstamp[hi].item())
+        if self.pool is not None:
+            kfs = self.pool.window(video, extra_ts=hi_ts)
         # AFTER the de-dup gate, so a skipped arrival is not retried on the next extractor call,
         # and BEFORE first_kf is claimed, so first_adapted_kf stays "the first frame actually
         # trained on" rather than the first one merely looked at.
         if not self.gate(video, kfs, int(tstamp)):
+            rec.update(loss_gate=self.gate_log[-1]['verdict'] if self.gate_log else 'skip',
+                       outcome='refused_loss_gate')
             return None
+        rec['loss_gate'] = 'pass' if self.cfg.gate_scope == 'arrival' and (self.cfg.gate_lo > 0 or self.cfg.gate_hi > 0) \
+            else ('per-sample' if self.cfg.gate_scope == 'sample' else 'off')
         # the unit breaker: after the arrival gate (an arrival it skipped is never measured here) and,
         # for the same reason as the gate, before first_kf is claimed
         if not self.breaker(video, kfs, int(tstamp)):
+            rec.update(breaker='tripped', outcome='refused_breaker')
             return None
+        rec['breaker'] = 'pass' if self.cfg.breaker_k > 0 else 'off'
+        if self.pool is not None:
+            self.pool.add(hi_ts)
 
         batches = self.batches(kfs)
         if not batches:
+            rec['outcome'] = 'no_batches'
             return None
+        rec.update(outcome='trained', window=[self.frame(video, t) for t in kfs])
+        g0 = len(self.gate_log)          # this unit's per-sample gate rows start here
 
         if self.first_kf is None:
             self.first_kf = int(tstamp)      # a FRAME index, like trained_kf and the log's 'kfs'
@@ -304,6 +386,13 @@ class LiveTrainer:
             self.lora.eval_mode()       # the extractor predicts next
 
         self.units += 1
+        if self.cfg.gate_scope == 'sample' and (self.cfg.gate_lo > 0 or self.cfg.gate_hi > 0):
+            mine = self.gate_log[g0:]
+            rec.update(n_samples=len(mine), n_samples_refused=sum(g['verdict'] != 'train' for g in mine))
+        # the every_k counter restarts only when a unit actually TRAINED - a later gate may still have
+        # refused an arrival select() let through
+        self._sel_trained = True
+        self._sel_since = 0
         # by FRAME index, for the same reason as last_tstamp: keyframe slot 31 before a pruning and
         # slot 31 after it are different frames, and n_train_kf feeds 12.1's adapt_cost
         self.trained_kf.update(self.frame(video, t) for t in kfs)
@@ -639,6 +728,15 @@ class LiveTrainer:
                 'n_breaker_trips': sum(b['tripped'] for b in self.breaker_log),
                 'first_breaker_trip_frame': next((b['frame'] for b in self.breaker_log if b['tripped']),
                                                  None),
+                # arrival selection and what it did
+                'select_policy': cfg.select_policy, 'select_k': cfg.select_k,
+                'select_n': cfg.select_n,
+                'n_selected': self.n_selected, 'n_skipped_select': dict(self.n_skipped_select),
+                # the rotation gate, the window source, and what they did
+                'rot_gate': cfg.rot_gate, 'rot_on_deg': cfg.rot_on_deg, 'rot_off_deg': cfg.rot_off_deg,
+                'rot_clear': cfg.rot_clear, 'window_source': cfg.window_source,
+                **(self.rotgate.stats() if self.rotgate is not None else {}),
+                **({'n_pool': self.pool.n_added} if self.pool is not None else {}),
                 'n_gate_checks': len(self.gate_log),
                 'n_skipped_low': self.skipped['low'],
                 'n_skipped_high': self.skipped['high'],
@@ -678,6 +776,17 @@ class LiveTrainer:
                     out += (f'\n    {key:<3} p25 {q[0]:.4f}  median {q[1]:.4f}  p90 {q[2]:.4f}  '
                             f'p98 {q[3]:.4f}  max {q[4]:.4f}')
             out += '\n  retune either axis off gate_log.json - it needs no second run'
+        if self.cfg.select_policy != 'all':
+            out += (f'\n  selection {self.cfg.select_policy}: {self.n_selected} arrivals selected, '
+                    f'skipped {self.n_skipped_select or 0}')
+        if self.rotgate is not None:
+            r = self.rotgate.stats()
+            out += (f'\n  rotation gate {self.cfg.rot_gate} (on {self.cfg.rot_on_deg:g} deg, off '
+                    f'{self.cfg.rot_off_deg:g} deg): {r["n_rot_episodes"]} turns, {r["n_rot_blocked"]} of '
+                    f'{r["n_rot_checks"]} arrivals blocked'
+                    + (f', first at frame {r["first_rot_block_frame"]}' if r['first_rot_block_frame'] else ''))
+        if self.pool is not None:
+            out += f'\n  window source accepted: {self.pool.n_added} keyframes ever accepted into the pool'
         if self.breaker_log:
             trips = [b for b in self.breaker_log if b['tripped']]
             meds = [b['median'] for b in self.breaker_log if b['median'] is not None]

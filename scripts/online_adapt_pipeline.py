@@ -231,6 +231,18 @@ ONLINE = P.over('online', OnlineConfig(
     breaker_warmup=40,         # units that only feed the reference
     breaker_serve='adapted',   # 'adapted' | 'base' - what the tracker is served while the breaker is tripped
 
+    # ---- arrival selection: which arrivals get a unit at all (online/config.py) ----
+    select_policy='all',       # 'all' | 'every_k' | 'first_n'
+    select_k=2,                # every_k ONLY: a unit every select_k arrivals
+    select_n=100,              # first_n ONLY: units before adaptation stops
+
+    # ---- the rotation gate: no adaptation through a turn (online/rotation.py) ----
+    rot_gate='off',            # 'off' | 'observe' (log only) | 'on'
+    rot_on_deg=30.0,           # block when the net rotation from target to newest keyframe exceeds this
+    rot_off_deg=15.0,          # release after rot_clear arrivals below this
+    rot_clear=2,               # calm arrivals needed to release
+    window_source='recent',    # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted
+
     # ---- output ----
     checkpoint_every_kf=0),  # 0 = off; N = a loadable adapter dir every N adapted keyframes
     fixed=('stream_res',))   # the STREAM_RES key above feeds it, and SLAM must agree

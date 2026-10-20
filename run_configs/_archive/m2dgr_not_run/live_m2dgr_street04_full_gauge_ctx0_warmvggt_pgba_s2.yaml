@@ -134,6 +134,16 @@ online:
   breaker_window: 100                 # untripped units the reference median spans
   breaker_warmup: 40                  # units that only feed the reference
   breaker_serve: adapted              # 'adapted' | 'base' - what the tracker is served while the breaker is tripped
+  # arrival selection (online/config.py:select_policy) - 'all' = every arrival, as before
+  select_policy: all                  # 'all' | 'every_k' | 'first_n'
+  select_k: 2                         # every_k ONLY
+  select_n: 100                       # first_n ONLY
+  # the rotation gate (online/rotation.py) and the window source - off / recent = as before
+  rot_gate: 'off'                     # 'off' | 'observe' | 'on'
+  rot_on_deg: 30.0                    # block when the net rotation from target to newest keyframe > this, deg
+  rot_off_deg: 15.0                   # release after rot_clear arrivals below this, deg
+  rot_clear: 2                        # calm arrivals needed to release
+  window_source: recent               # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted
   # output
   checkpoint_every_kf: 0              # 0 = off; N = a loadable adapter dir every N adapted
                                       # keyframes
