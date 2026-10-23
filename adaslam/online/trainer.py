@@ -16,6 +16,7 @@ import torch
 from ..adapt.losses import depth_loss, mean_scale, median_scale, pose_loss, relative_loss
 from ..adapt.trainer import batches_of
 
+from .reproj import ReprojGate, training_mask
 from .rotation import RotationGate
 from .target import AcceptedPool, LiveSampler, unit_keyframes
 
@@ -78,6 +79,9 @@ class LiveTrainer:
         # Neither exists at their off values, so the pre-field path runs untouched.
         self.rotgate = RotationGate(cfg, self.frame) if cfg.rot_gate != 'off' else None
         self.pool = AcceptedPool(cfg.window_size) if cfg.window_source == 'accepted' else None
+        # the reprojection gate (online/reproj.py); absent at 'off'
+        self.reprojgate = (ReprojGate(cfg, self.frame, lambda video, hi: training_mask(video, cfg, hi))
+                           if cfg.reproj_gate != 'off' else None)
         # ONE ROW PER DISTINCT ARRIVAL, whatever happened to it: every gate's verdict in order, how it
         # ended, the window a unit trained on, and - when the rotation gate is on or observing - the
         # adapter's loss on the target BEFORE any training, blocked arrivals included (no training sample
@@ -193,8 +197,11 @@ class LiveTrainer:
     def select(self, video, kfs, frame):
         """select_policy: does this arrival get a unit at all?
 
-        Before the rotation gate, the loss gate and the breaker, so an arrival it skips costs none of
-        their forwards. Under 'all' it returns before counting anything - the pre-field path.
+        Applied before the verdicts of the rotation gate, the reprojection gate, the loss gate and the
+        breaker, so an arrival it skips costs none of their forwards (the rotation latch and the reprojection
+        statistics are still MEASURED on every arrival, before this). Under 'all' it returns before counting
+        anything - the pre-field path. Under 'every_k' the counter restarts only when a unit TRAINS, so after a
+        trained unit select_k-1 arrivals are skipped and every later one is tested until one passes all gates.
         """
         cfg = self.cfg
         if cfg.select_policy == 'all':
@@ -311,25 +318,45 @@ class LiveTrainer:
         rec = {'frame': int(tstamp), 'unit': self.units, 'slot': int(hi),
                'counter': int(video.counter.value)}
         self.arrival_log.append(rec)
-        if self.rotgate is not None:
+        if self.rotgate is not None or self.reprojgate is not None:
             # measured before any gate acts, so it exists for blocked arrivals too
             rec['raw_before'], rec['rel_before'] = None, None
             rel, raw = self.gate_value(video, hi)
             rec['rel_before'], rec['raw_before'] = rel, raw
+        # the reprojection check is MEASURED for every arrival here, so the calibration sees the same arrivals
+        # the loss is logged for; its verdict is APPLIED after the rotation gate below
+        reproj_ok = True
+        if self.reprojgate is not None:
+            reproj_ok = self.reprojgate.check(video, hi, int(tstamp), self.units)
+            last = self.reprojgate.log[-1]
+            key = 'bad_tol_mask' if last['region'] == 'mask' else 'bad_tol'
+            bads = [r.get(key) for r in last['refs'] if r.get(key) is not None]
+            rec.update(reproj=last['verdict'], reproj_bad_min=min(bads) if bads else None,
+                       reproj_bad_max=max(bads) if bads else None,
+                       reproj_overlap_min=min((r['overlap'] for r in last['refs']), default=None))
+        # the rotation latch is MEASURED here too, on every arrival: it is stateful (block, then wait for
+        # rot_clear calm arrivals), so an arrival the scheduler skips must still advance it - otherwise at
+        # select_k 3 it would see 1 arrival in 3, detect turns late and stretch its release. Its verdict is
+        # APPLIED after the scheduler below.
+        rot_ok = True
+        if self.rotgate is not None:
+            rot_ok = self.rotgate.check(video, hi, int(tstamp), self.units)
+            last = self.rotgate.log[-1]
+            rec.update(rotation='block' if last['blocked'] else 'pass', rot_net_deg=last['net_deg'],
+                       rot_event=last['event'])
+        # the scheduler (select_policy, e.g. every_k): applied first, so a skipped arrival costs none of the
+        # later gates' forwards; its counter restarts only when a unit actually trains
         if not self.select(video, kfs, int(tstamp)):
             rec.update(select='skip', outcome='skipped_select')
             return None
         rec['select'] = 'pass'
-        # the rotation gate: no unit while a turn is in the look-ahead or still under way. Before the loss
-        # gate and the breaker, so a blocked arrival costs neither of their forwards.
-        if self.rotgate is not None:
-            ok = self.rotgate.check(video, hi, int(tstamp), self.units)
-            last = self.rotgate.log[-1]
-            rec.update(rotation='block' if last['blocked'] else 'pass', rot_net_deg=last['net_deg'],
-                       rot_event=last['event'])
-            if not ok:
-                rec['outcome'] = 'blocked_rotation'
-                return None
+        # the rotation gate's verdict: no unit while a turn is in the look-ahead or still under way
+        if not rot_ok:
+            rec['outcome'] = 'blocked_rotation'
+            return None
+        if not reproj_ok:
+            rec['outcome'] = 'refused_reproj'
+            return None
         # window_source 'accepted': the window is the pool of keyframes every gate accepted, plus this
         # target as a CANDIDATE - it joins the pool only once the loss gate and the breaker pass below,
         # so a keyframe any gate refuses never reaches a later window either
@@ -737,6 +764,10 @@ class LiveTrainer:
                 'rot_clear': cfg.rot_clear, 'window_source': cfg.window_source,
                 **(self.rotgate.stats() if self.rotgate is not None else {}),
                 **({'n_pool': self.pool.n_added} if self.pool is not None else {}),
+                'reproj_gate': cfg.reproj_gate, 'reproj_refs': cfg.reproj_refs, 'reproj_tol': cfg.reproj_tol,
+                'reproj_max_bad': cfg.reproj_max_bad, 'reproj_min_overlap': cfg.reproj_min_overlap,
+                'reproj_region': cfg.reproj_region,
+                **(self.reprojgate.stats() if self.reprojgate is not None else {}),
                 'n_gate_checks': len(self.gate_log),
                 'n_skipped_low': self.skipped['low'],
                 'n_skipped_high': self.skipped['high'],
@@ -777,14 +808,24 @@ class LiveTrainer:
                             f'p98 {q[3]:.4f}  max {q[4]:.4f}')
             out += '\n  retune either axis off gate_log.json - it needs no second run'
         if self.cfg.select_policy != 'all':
+            n_sk = sum(self.n_skipped_select.values())
+            n_arr = self.n_selected + n_sk
             out += (f'\n  selection {self.cfg.select_policy}: {self.n_selected} arrivals selected, '
-                    f'skipped {self.n_skipped_select or 0}')
+                    f'skipped {self.n_skipped_select or 0}'
+                    + (f' ({n_sk / n_arr:.0%} of arrivals; mean {n_arr / max(self.units, 1):.1f} arrivals per '
+                       f'trained unit)' if n_arr else ''))
         if self.rotgate is not None:
             r = self.rotgate.stats()
             out += (f'\n  rotation gate {self.cfg.rot_gate} (on {self.cfg.rot_on_deg:g} deg, off '
                     f'{self.cfg.rot_off_deg:g} deg): {r["n_rot_episodes"]} turns, {r["n_rot_blocked"]} of '
                     f'{r["n_rot_checks"]} arrivals blocked'
                     + (f', first at frame {r["first_rot_block_frame"]}' if r['first_rot_block_frame'] else ''))
+        if self.reprojgate is not None:
+            r = self.reprojgate.stats()
+            out += (f'\n  reprojection gate {self.cfg.reproj_gate} ({self.cfg.reproj_region} pixels, tol '
+                    f'{self.cfg.reproj_tol:g}, max bad {self.cfg.reproj_max_bad:g}): {r["n_reproj_skipped"]} of '
+                    f'{r["n_reproj_checks"]} arrivals {"would be " if self.cfg.reproj_gate == "observe" else ""}'
+                    f'skipped, {r["n_reproj_abstained"]} abstained')
         if self.pool is not None:
             out += f'\n  window source accepted: {self.pool.n_added} keyframes ever accepted into the pool'
         if self.breaker_log:

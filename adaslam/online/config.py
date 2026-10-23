@@ -41,6 +41,9 @@ SELECT_POLICIES = ('all', 'every_k', 'first_n')
 ROT_GATES = ('off', 'observe', 'on')
 # Where a unit's training window comes from - see OnlineConfig.window_source.
 WINDOW_SOURCES = ('recent', 'accepted')
+# The reprojection gate - see OnlineConfig.reproj_gate.
+REPROJ_GATES = ('off', 'observe', 'on')
+REPROJ_REGIONS = ('mask', 'all')
 
 
 @dataclass(frozen=True)
@@ -407,6 +410,20 @@ class OnlineConfig:
     # back past it instead of filling with it. 'wonline' only.
     window_source: str
 
+    # ---------------------------------------------------------------- the reprojection gate
+    # Skip a unit whose TARGET depth disagrees with the reproj_refs keyframes before it (online/reproj.py):
+    # each reference's own depth is compared with the target's pseudo-GT after reprojection (relative, so
+    # scale-free, full resolution, 3x3 envelope at depth edges), never with the other reference. The unit is
+    # skipped only when EVERY reference votes and disagrees - one bad neighbour must not block a good target.
+    # Read on the training-mask pixels by default: consecutive post-BA keyframes show ~17 % bad pixels over
+    # all pixels but ~1 % over the masked ones (KITTI). Both are logged either way (reproj_log.json).
+    reproj_gate: str             # 'off' | 'observe' (computes and logs, never skips) | 'on'
+    reproj_refs: int             # previous keyframes reprojected onto the target (hi-1 .. hi-n)
+    reproj_tol: float            # per-pixel relative disparity tolerance for the decision
+    reproj_max_bad: float        # a reference disagrees when more than this share of its pixels is bad
+    reproj_min_overlap: float    # below this share of target pixels landing in it, a reference abstains
+    reproj_region: str           # 'mask' = training-mask pixels | 'all' = every target pixel with depth
+
     # ---------------------------------------------------------------- output
     checkpoint_every_kf: int     # 0 = off; N = a full loadable adapter dir every N adapted units
 
@@ -612,6 +629,16 @@ class OnlineConfig:
                              f'chatters, and a net rotation angle never exceeds 180')
         if self.rot_clear < 1:
             raise ValueError(f'rot_clear={self.rot_clear} must be >= 1')
+        if self.reproj_gate not in REPROJ_GATES:
+            raise ValueError(f'reproj_gate={self.reproj_gate!r} is not one of {REPROJ_GATES}')
+        if self.reproj_region not in REPROJ_REGIONS:
+            raise ValueError(f'reproj_region={self.reproj_region!r} is not one of {REPROJ_REGIONS}')
+        if not 1 <= self.reproj_refs <= self.lag:
+            raise ValueError(f'reproj_refs={self.reproj_refs} must be in [1, lag={self.lag}]: the references are '
+                             f'settled keyframes before the target')
+        for name in ('reproj_tol', 'reproj_max_bad', 'reproj_min_overlap'):
+            if not 0.0 < getattr(self, name) < 1.0:
+                raise ValueError(f'{name}={getattr(self, name)} must lie in (0, 1)')
         if self.window_source not in WINDOW_SOURCES:
             raise ValueError(f'window_source={self.window_source!r} is not one of {WINDOW_SOURCES}')
         if self.window_source == 'accepted' and self.adapt_style != 'wonline':

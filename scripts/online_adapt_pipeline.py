@@ -243,6 +243,14 @@ ONLINE = P.over('online', OnlineConfig(
     rot_clear=2,               # calm arrivals needed to release
     window_source='recent',    # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted
 
+    # ---- the reprojection gate: skip a target whose depth disagrees with the keyframes before it ----
+    reproj_gate='off',         # 'off' | 'observe' (log only) | 'on'
+    reproj_refs=2,             # previous keyframes reprojected onto the target
+    reproj_tol=0.10,           # per-pixel relative disparity tolerance
+    reproj_max_bad=0.20,       # a reference disagrees above this share of bad pixels
+    reproj_min_overlap=0.30,   # a reference with less overlap abstains
+    reproj_region='mask',      # 'mask' = training-mask pixels | 'all' = every pixel with depth
+
     # ---- output ----
     checkpoint_every_kf=0),  # 0 = off; N = a loadable adapter dir every N adapted keyframes
     fixed=('stream_res',))   # the STREAM_RES key above feeds it, and SLAM must agree

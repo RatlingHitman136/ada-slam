@@ -31,6 +31,7 @@ GATE_LOG = 'gate_log.json'      # every arrival (gate_scope arrival) or training
 BREAKER_LOG = 'breaker_log.json'  # every unit the breaker measured: window median, reference, tripped
 ARRIVAL_LOG = 'arrival_log.json'    # one row per distinct arrival: every gate's verdict, the outcome, the
                                     # window a unit trained on, the target's loss before training
+REPROJ_LOG = 'reproj_log.json'      # reproj_gate: every arrival's per-reference agreement statistics + verdict
 ROTATION_LOG = 'rotation_log.json'  # rot_gate: every arrival's own / look-ahead rotation rate, reference,
                                     # latch state and event
 
@@ -126,6 +127,9 @@ def run_online_adapt(runner, online_cfg, e2e_cfg, adapt_out, ckpt_dir, arm_out, 
         if trainer.arrival_log:
             json.dump(trainer.arrival_log, open(f'{adapt_out}/{ARRIVAL_LOG}', 'w'))
             print(f'arrival log in {adapt_out}/{ARRIVAL_LOG}')
+        if trainer.reprojgate is not None and trainer.reprojgate.log:
+            json.dump(trainer.reprojgate.log, open(f'{adapt_out}/{REPROJ_LOG}', 'w'))
+            print(f'reprojection log in {adapt_out}/{REPROJ_LOG}')
         if trainer.rotgate is not None and trainer.rotgate.log:
             json.dump(trainer.rotgate.log, open(f'{adapt_out}/{ROTATION_LOG}', 'w'))
             print(f'rotation log in {adapt_out}/{ROTATION_LOG}')
