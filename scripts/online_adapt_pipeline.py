@@ -235,13 +235,23 @@ ONLINE = P.over('online', OnlineConfig(
     select_policy='all',       # 'all' | 'every_k' | 'first_n'
     select_k=2,                # every_k ONLY: a unit every select_k arrivals
     select_n=100,              # first_n ONLY: units before adaptation stops
+    select_frames=(),          # fixed ONLY: absolute frame indices to train at, ascending
+    domain_kf=0,               # >0 = one unit on the first domain_kf keyframes before any other (frames never replayed)
+    domain_steps=0,            # domain unit's passes over its window; 0 = steps_per_kf
+    select_retry=False,        # True = a selected arrival refused by reproj/loss gate passes selection to the next arrival
+    anchor_random=False,       # True = the start burst's select_n arrivals drawn once from range(select_n * select_k), seeded
 
     # ---- the rotation gate: no adaptation through a turn (online/rotation.py) ----
     rot_gate='off',            # 'off' | 'observe' (log only) | 'on'
     rot_on_deg=30.0,           # block when the net rotation from target to newest keyframe exceeds this
     rot_off_deg=15.0,          # release after rot_clear arrivals below this
     rot_clear=2,               # calm arrivals needed to release
-    window_source='recent',    # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted
+    window_source='recent',    # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted | 'straights'
+    straight_decay=0.5,        # straights ONLY: weight factor per later straight section, (0, 1]
+    straight_margin=5,         # straights ONLY: keyframes each side of a turn that are not straight
+    straight_min_len=8,        # straights ONLY: shorter straight sections are not drawn from
+    straight_draw='sections',  # straights ONLY: 'sections' (n_j * decay**j) | 'exp' (truncated exponential over the lined-up straights)
+    straight_exp_scale=60.0,   # straights + exp ONLY: decay length in keyframes of straight
 
     # ---- the reprojection gate: skip a target whose depth disagrees with the keyframes before it ----
     reproj_gate='off',         # 'off' | 'observe' (log only) | 'on'
@@ -252,7 +262,8 @@ ONLINE = P.over('online', OnlineConfig(
     reproj_region='mask',      # 'mask' = training-mask pixels | 'all' = every pixel with depth
 
     # ---- output ----
-    checkpoint_every_kf=0),  # 0 = off; N = a loadable adapter dir every N adapted keyframes
+    checkpoint_every_kf=0,   # 0 = off; N = a loadable adapter dir every N adapted keyframes
+    dump_targets=False),     # True = every arrival's pseudo-GT target + mask to targets.npz (~0.4 MB each)
     fixed=('stream_res',))   # the STREAM_RES key above feeds it, and SLAM must agree
 
 # ---------------------------------------------------------------- reference arms (stage 2)

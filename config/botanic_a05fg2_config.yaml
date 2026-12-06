@@ -1,0 +1,5 @@
+inherit_from: config/rellis_config.yaml   # the recipe's tracking config - this file changes TWO knobs (BotanicGarden sweep, 2026-11-23)
+Tracking:
+  frontend:
+    mono_depth_alpha: 0.05     # 0.01 in the recipe; the KITTI preset (kitti_fg2_a05_config.yaml)
+    mono_depth_far_gain: 2.0   # 1.0 (flat) in the recipe
