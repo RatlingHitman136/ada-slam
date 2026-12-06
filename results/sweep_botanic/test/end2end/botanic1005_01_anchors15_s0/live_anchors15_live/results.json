@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/sweep_botanic/test/end2end/botanic1005_01_anchors15_s0/live_anchors15_live",
+  "split_at": 4327,
+  "ate_all": 17.077873800359846,
+  "ate_seen": 17.077873800359846,
+  "n_seen": 4327,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 4327
+}

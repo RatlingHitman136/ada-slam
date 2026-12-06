@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/rellis00004_s0/omni",
+  "split_at": 2059,
+  "ate_all": 15.994060186611607,
+  "ate_seen": 15.994060186611607,
+  "n_seen": 2059,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 2059
+}

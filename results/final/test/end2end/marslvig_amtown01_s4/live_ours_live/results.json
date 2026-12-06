@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/final/test/end2end/marslvig_amtown01_s4/live_ours_live",
+  "split_at": 12012,
+  "ate_all": 15.897161629726654,
+  "ate_seen": 15.897161629726654,
+  "n_seen": 12012,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 12012
+}

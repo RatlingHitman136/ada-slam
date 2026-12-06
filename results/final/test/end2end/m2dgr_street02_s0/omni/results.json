@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/m2dgr_street02_s0/omni",
+  "split_at": 18265,
+  "ate_all": 164.04621609494617,
+  "ate_seen": 164.04621609494617,
+  "n_seen": 18265,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 18265
+}

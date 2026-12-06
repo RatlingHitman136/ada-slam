@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/kitti02_s0/omni",
+  "split_at": 4661,
+  "ate_all": 125.43332810783433,
+  "ate_seen": 125.43332810783433,
+  "n_seen": 4661,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 4661
+}

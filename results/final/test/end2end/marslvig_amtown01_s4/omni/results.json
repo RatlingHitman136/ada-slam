@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/marslvig_amtown01_s4/omni",
+  "split_at": 12012,
+  "ate_all": 16.69086415819074,
+  "ate_seen": 16.69086415819074,
+  "n_seen": 12012,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 12012
+}

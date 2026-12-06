@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 12012 stamps and poses from: /home/stud/treh/ada-slam/data/MARS-LVIG/AMtown01/traj_tum.txt
+Loaded 12012 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 12012 of max. 12012 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/MARS-LVIG/AMtown01/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[ 0.42596822 -0.90372055  0.04289818]
+ [-0.84842893 -0.41547371 -0.32794809]
+ [ 0.31419649  0.10329941 -0.94372125]]
+Translation of alignment:
+[ -5.72822363 -32.3171906    6.41507219]
+Scale correction: 43.88654923250019
+--------------------------------------------------------------------------------
+Compared 12012 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	34.156199
+      mean	13.903627
+    median	11.166107
+       min	2.639381
+      rmse	15.972442
+       sse	3064488.434385
+       std	7.861810
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...

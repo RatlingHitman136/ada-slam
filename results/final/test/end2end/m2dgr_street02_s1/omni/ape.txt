@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 18265 stamps and poses from: /home/stud/treh/ada-slam/data/M2DGR/street_02/traj_tum.txt
+Loaded 18265 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 18265 of max. 18265 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/M2DGR/street_02/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[ 0.90409462  0.0341779   0.42596337]
+ [-0.42590073 -0.00945696  0.90472047]
+ [ 0.03494976 -0.99937102  0.0060064 ]]
+Translation of alignment:
+[ -50.17670914 -137.5405214     0.53168775]
+Scale correction: 22.70709673113256
+--------------------------------------------------------------------------------
+Compared 18265 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	261.671211
+      mean	154.476340
+    median	151.409013
+       min	67.218933
+      rmse	164.592957
+       sse	494814218.276101
+       std	56.814626
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...

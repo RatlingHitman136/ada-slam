@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/sweep_botanic/test/end2end/botanic1005_01_n10k10_s1/live_n10k10_live",
+  "split_at": 4327,
+  "ate_all": 15.593004569874944,
+  "ate_seen": 15.593004569874944,
+  "n_seen": 4327,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 4327
+}

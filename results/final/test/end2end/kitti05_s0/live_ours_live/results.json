@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/final/test/end2end/kitti05_s0/live_ours_live",
+  "split_at": 2761,
+  "ate_all": 64.91549767120006,
+  "ate_seen": 64.91549767120006,
+  "n_seen": 2761,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 2761
+}

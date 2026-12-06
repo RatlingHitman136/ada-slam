@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/citrus06_14b_s3/base",
+  "split_at": 3022,
+  "ate_all": 6.163896533672219,
+  "ate_seen": 6.163896533672219,
+  "n_seen": 3022,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 3022
+}

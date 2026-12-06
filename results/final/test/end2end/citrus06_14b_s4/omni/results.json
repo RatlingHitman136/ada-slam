@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/citrus06_14b_s4/omni",
+  "split_at": 3022,
+  "ate_all": 7.5155416893077085,
+  "ate_seen": 7.5155416893077085,
+  "n_seen": 3022,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 3022
+}

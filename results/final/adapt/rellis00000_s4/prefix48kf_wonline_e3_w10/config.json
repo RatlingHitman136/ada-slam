@@ -1,0 +1,71 @@
+{
+  "rank": 8,
+  "alpha": 8,
+  "targets": [
+    "attn.qkv",
+    "attn.proj",
+    "mlp.fc1",
+    "mlp.fc2"
+  ],
+  "lora_patch_embed": false,
+  "vggt_hw": [
+    322,
+    518
+  ],
+  "weights": "pretrained_models/vggt",
+  "trainable_params": 6291456,
+  "adapt_style": "wonline",
+  "epochs": 3,
+  "batch_size": 2,
+  "window_size": 10,
+  "n_units": 34,
+  "steps_per_epoch": 15,
+  "samples_per_epoch": 43,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "grad_clip": 1.0,
+  "lambda_pose": 1.0,
+  "coupled_scale": true,
+  "normalize_target": false,
+  "gauge_clamp": 2.0,
+  "gauge_min_pixels": 256,
+  "p_single_view": 1,
+  "max_left": 4,
+  "max_right": 4,
+  "radius": 8,
+  "scene": "outputs/final/extract/rellis00000_s4/prefix48kf",
+  "context_kf": 0,
+  "context_stride": 1,
+  "split_at": 284,
+  "train_end": 273,
+  "seed": 4,
+  "train_frac": 0.9,
+  "kf_fraction": 1.0,
+  "val_source": "tail",
+  "init_adapter": null,
+  "n_train_kf": 43,
+  "n_val_kf": 5,
+  "val_kf": [
+    274,
+    275,
+    276,
+    278,
+    281
+  ],
+  "keep_best": false,
+  "checkpoint_every": 0,
+  "saved_epoch": 33,
+  "eval_history": [
+    {
+      "tag": "base",
+      "train_l1": 0.17526936548393826,
+      "val_l1": 0.08280873894691468
+    },
+    {
+      "tag": "w33",
+      "train_l1": 0.12142097113957238,
+      "val_l1": 0.04028058871626854
+    }
+  ],
+  "train_seconds": 289.0
+}

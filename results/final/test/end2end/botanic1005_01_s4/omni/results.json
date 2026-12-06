@@ -1,0 +1,11 @@
+{
+  "label": "Omnidata depth (baseline)",
+  "output": "outputs/final/test/end2end/botanic1005_01_s4/omni",
+  "split_at": 4327,
+  "ate_all": 28.158840515620966,
+  "ate_seen": 28.158840515620966,
+  "n_seen": 4327,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 4327
+}

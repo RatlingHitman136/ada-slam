@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/kitti09_s3/base",
+  "split_at": 1591,
+  "ate_all": 77.78356063079717,
+  "ate_seen": 77.78356063079717,
+  "n_seen": 1591,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 1591
+}

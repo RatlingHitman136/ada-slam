@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/final/test/end2end/m2dgr_street02_s3/live_ours_live",
+  "split_at": 18265,
+  "ate_all": 45.346745609987835,
+  "ate_seen": 45.346745609987835,
+  "n_seen": 18265,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 18265
+}

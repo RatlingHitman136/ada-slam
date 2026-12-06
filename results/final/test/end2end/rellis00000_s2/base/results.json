@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/rellis00000_s2/base",
+  "split_at": 2847,
+  "ate_all": 33.21986162533421,
+  "ate_seen": 33.21986162533421,
+  "n_seen": 2847,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 2847
+}

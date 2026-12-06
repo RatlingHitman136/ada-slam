@@ -1,0 +1,11 @@
+{
+  "label": "VGGT+LoRA depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/rellis00000_s4/prefix20kf_wonline_e20_w10",
+  "split_at": 170,
+  "ate_all": 25.182654543182238,
+  "ate_seen": 32.61622293963901,
+  "n_seen": 170,
+  "ate_unseen": 24.63496515920341,
+  "n_unseen": 2677,
+  "n_all": 2847
+}

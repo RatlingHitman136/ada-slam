@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 1101 stamps and poses from: /home/stud/treh/ada-slam/data/KITTI/07/traj_tum.txt
+Loaded 1101 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 1101 of max. 1101 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/KITTI/07/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[ 0.95306041 -0.00674064  0.30270518]
+ [ 0.01387448  0.99967423 -0.02142273]
+ [-0.30246216  0.02461703  0.95284345]]
+Translation of alignment:
+[-95.07184819   1.94770684   3.87221383]
+Scale correction: 1.435639011154177
+--------------------------------------------------------------------------------
+Compared 1101 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	95.109655
+      mean	47.936392
+    median	48.700888
+       min	8.789182
+      rmse	51.646325
+       sse	2936744.528332
+       std	19.220958
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...

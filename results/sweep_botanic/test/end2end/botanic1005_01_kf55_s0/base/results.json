@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/sweep_botanic/test/end2end/botanic1005_01_kf55_s0/base",
+  "split_at": 4327,
+  "ate_all": 13.98461455127086,
+  "ate_seen": 13.98461455127086,
+  "n_seen": 4327,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 4327
+}

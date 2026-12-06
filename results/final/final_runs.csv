@@ -1,0 +1,196 @@
+sequence,method,seed,ate_m,status,units,opt_steps,train_kf,train_seconds,arm_folder
+rellis00000,Omnidata,0,31.40135806267088,ok,,,,,outputs/final/test/end2end/rellis00000_s0/omni
+rellis00000,Omnidata,1,31.4467997081829,ok,,,,,outputs/final/test/end2end/rellis00000_s1/omni
+rellis00000,Omnidata,2,31.279113037829262,ok,,,,,outputs/final/test/end2end/rellis00000_s2/omni
+rellis00000,Omnidata,3,31.269126437329852,ok,,,,,outputs/final/test/end2end/rellis00000_s3/omni
+rellis00000,Omnidata,4,31.481328434863535,ok,,,,,outputs/final/test/end2end/rellis00000_s4/omni
+rellis00000,Frozen VGGT,0,33.27514519793997,ok,,,,,outputs/final/test/end2end/rellis00000_s0/base
+rellis00000,Frozen VGGT,1,33.06572366317873,ok,,,,,outputs/final/test/end2end/rellis00000_s1/base
+rellis00000,Frozen VGGT,2,33.21986162533421,ok,,,,,outputs/final/test/end2end/rellis00000_s2/base
+rellis00000,Frozen VGGT,3,33.24128732266401,ok,,,,,outputs/final/test/end2end/rellis00000_s3/base
+rellis00000,Frozen VGGT,4,32.72803628298083,ok,,,,,outputs/final/test/end2end/rellis00000_s4/base
+rellis00000,Full continuous adaptation,0,27.40522109979123,ok,233,5820,240,5860.4,outputs/final/test/end2end/rellis00000_s0/live_fulladapt_live
+rellis00000,Full continuous adaptation,1,26.716184512087366,ok,233,5820,240,5831.7,outputs/final/test/end2end/rellis00000_s1/live_fulladapt_live
+rellis00000,Full continuous adaptation,2,26.43920424402821,ok,233,5820,240,2657.0,outputs/final/test/end2end/rellis00000_s2/live_fulladapt_live
+rellis00000,Full continuous adaptation,3,27.04749563972773,ok,233,5820,240,2602.6,outputs/final/test/end2end/rellis00000_s3/live_fulladapt_live
+rellis00000,Full continuous adaptation,4,26.911295439125954,ok,233,5820,240,4928.8,outputs/final/test/end2end/rellis00000_s4/live_fulladapt_live
+rellis00000,Ours,0,25.243132554473483,ok,9,125,18,925.2,outputs/final/test/end2end/rellis00000_s0/live_ours_live
+rellis00000,Ours,1,25.348012457576644,ok,9,125,18,852.0,outputs/final/test/end2end/rellis00000_s1/live_ours_live
+rellis00000,Ours,2,25.198638068536873,ok,9,125,18,854.1,outputs/final/test/end2end/rellis00000_s2/live_ours_live
+rellis00000,Ours,3,25.326171145448495,ok,9,125,18,850.1,outputs/final/test/end2end/rellis00000_s3/live_ours_live
+rellis00000,Ours,4,25.66475665053427,ok,9,125,18,857.7,outputs/final/test/end2end/rellis00000_s4/live_ours_live
+rellis00000,Prefix 20 kf,0,24.526809063292365,ok,11,1100,20,1903.2,outputs/final/test/end2end/rellis00000_s0/prefix20kf_wonline_e20_w10
+rellis00000,Prefix 20 kf,1,26.078699929518258,ok,11,1100,20,958.9,outputs/final/test/end2end/rellis00000_s1/prefix20kf_wonline_e20_w10
+rellis00000,Prefix 20 kf,2,27.397267953058222,ok,11,1100,20,1061.1,outputs/final/test/end2end/rellis00000_s2/prefix20kf_wonline_e20_w10
+rellis00000,Prefix 20 kf,3,24.17247786778668,ok,11,1100,20,997.0,outputs/final/test/end2end/rellis00000_s3/prefix20kf_wonline_e20_w10
+rellis00000,Prefix 20 kf,4,25.182654543182238,ok,11,1100,20,693.9,outputs/final/test/end2end/rellis00000_s4/prefix20kf_wonline_e20_w10
+rellis00000,Prefix 48 kf,0,24.01030741073677,ok,34,510,43,821.7,outputs/final/test/end2end/rellis00000_s0/prefix48kf_wonline_e3_w10
+rellis00000,Prefix 48 kf,1,24.13443117493559,ok,34,510,43,839.2,outputs/final/test/end2end/rellis00000_s1/prefix48kf_wonline_e3_w10
+rellis00000,Prefix 48 kf,2,23.886541356578995,ok,34,510,43,821.2,outputs/final/test/end2end/rellis00000_s2/prefix48kf_wonline_e3_w10
+rellis00000,Prefix 48 kf,3,23.946540924477308,ok,34,510,43,800.9,outputs/final/test/end2end/rellis00000_s3/prefix48kf_wonline_e3_w10
+rellis00000,Prefix 48 kf,4,24.456512374584044,ok,34,510,43,289.0,outputs/final/test/end2end/rellis00000_s4/prefix48kf_wonline_e3_w10
+rellis00001,Omnidata,0,17.183469521212388,ok,,,,,outputs/final/test/end2end/rellis00001_s0/omni
+rellis00001,Omnidata,1,15.453699361704206,ok,,,,,outputs/final/test/end2end/rellis00001_s1/omni
+rellis00001,Omnidata,2,17.713394852616645,ok,,,,,outputs/final/test/end2end/rellis00001_s2/omni
+rellis00001,Omnidata,3,19.33384781737402,ok,,,,,outputs/final/test/end2end/rellis00001_s3/omni
+rellis00001,Omnidata,4,19.496660940888273,ok,,,,,outputs/final/test/end2end/rellis00001_s4/omni
+rellis00001,Frozen VGGT,0,15.285966647396915,ok,,,,,outputs/final/test/end2end/rellis00001_s0/base
+rellis00001,Frozen VGGT,1,14.861681290471111,ok,,,,,outputs/final/test/end2end/rellis00001_s1/base
+rellis00001,Frozen VGGT,2,13.757692494350104,ok,,,,,outputs/final/test/end2end/rellis00001_s2/base
+rellis00001,Frozen VGGT,3,16.011496854078526,ok,,,,,outputs/final/test/end2end/rellis00001_s3/base
+rellis00001,Frozen VGGT,4,14.500239064227136,ok,,,,,outputs/final/test/end2end/rellis00001_s4/base
+rellis00001,Ours,0,8.529562518642091,ok,8,105,17,737.8,outputs/final/test/end2end/rellis00001_s0/live_ours_live
+rellis00001,Ours,1,8.302055816604769,ok,8,105,17,801.1,outputs/final/test/end2end/rellis00001_s1/live_ours_live
+rellis00001,Ours,2,11.795764939528906,ok,8,105,17,799.1,outputs/final/test/end2end/rellis00001_s2/live_ours_live
+rellis00001,Ours,3,12.641654510516956,ok,8,105,17,1178.2,outputs/final/test/end2end/rellis00001_s3/live_ours_live
+rellis00001,Ours,4,8.554258208968283,ok,8,105,17,741.9,outputs/final/test/end2end/rellis00001_s4/live_ours_live
+rellis00004,Omnidata,0,15.994060186611607,ok,,,,,outputs/final/test/end2end/rellis00004_s0/omni
+rellis00004,Omnidata,1,16.042444760956293,ok,,,,,outputs/final/test/end2end/rellis00004_s1/omni
+rellis00004,Omnidata,2,,incomplete,,,,,outputs/final/test/end2end/rellis00004_s2/omni
+rellis00004,Omnidata,3,16.036185301846093,ok,,,,,outputs/final/test/end2end/rellis00004_s3/omni
+rellis00004,Omnidata,4,16.104025874781225,ok,,,,,outputs/final/test/end2end/rellis00004_s4/omni
+rellis00004,Frozen VGGT,0,16.954063993839068,ok,,,,,outputs/final/test/end2end/rellis00004_s0/base
+rellis00004,Frozen VGGT,1,16.999319258339966,ok,,,,,outputs/final/test/end2end/rellis00004_s1/base
+rellis00004,Frozen VGGT,2,,missing,,,,,
+rellis00004,Frozen VGGT,3,16.90362231817746,ok,,,,,outputs/final/test/end2end/rellis00004_s3/base
+rellis00004,Frozen VGGT,4,16.969446662565264,ok,,,,,outputs/final/test/end2end/rellis00004_s4/base
+rellis00004,Ours,0,11.921600193001233,ok,8,105,17,684.9,outputs/final/test/end2end/rellis00004_s0/live_ours_live
+rellis00004,Ours,1,,incomplete,,,,,outputs/final/test/end2end/rellis00004_s1/live_ours_live
+rellis00004,Ours,2,11.812938728382939,ok,8,105,17,761.1,outputs/final/test/end2end/rellis00004_s2/live_ours_live
+rellis00004,Ours,3,12.698129431371846,ok,8,105,17,800.1,outputs/final/test/end2end/rellis00004_s3/live_ours_live
+rellis00004,Ours,4,11.687715580631492,ok,8,105,17,824.1,outputs/final/test/end2end/rellis00004_s4/live_ours_live
+botanic1005_01,Omnidata,0,27.640760723424705,ok,,,,,outputs/final/test/end2end/botanic1005_01_s0/omni
+botanic1005_01,Omnidata,1,28.178416210543777,ok,,,,,outputs/final/test/end2end/botanic1005_01_s1/omni
+botanic1005_01,Omnidata,2,28.152680740283458,ok,,,,,outputs/final/test/end2end/botanic1005_01_s2/omni
+botanic1005_01,Omnidata,3,27.968897400686192,ok,,,,,outputs/final/test/end2end/botanic1005_01_s3/omni
+botanic1005_01,Omnidata,4,28.158840515620966,ok,,,,,outputs/final/test/end2end/botanic1005_01_s4/omni
+botanic1005_01,Frozen VGGT,0,17.459863341345432,ok,,,,,outputs/final/test/end2end/botanic1005_01_s0/base
+botanic1005_01,Frozen VGGT,1,17.570763970820675,ok,,,,,outputs/final/test/end2end/botanic1005_01_s1/base
+botanic1005_01,Frozen VGGT,2,17.37734415536419,ok,,,,,outputs/final/test/end2end/botanic1005_01_s2/base
+botanic1005_01,Frozen VGGT,3,17.61343259544548,ok,,,,,outputs/final/test/end2end/botanic1005_01_s3/base
+botanic1005_01,Frozen VGGT,4,17.590301081042746,ok,,,,,outputs/final/test/end2end/botanic1005_01_s4/base
+botanic1005_01,Full continuous adaptation,0,,incomplete,,,,,outputs/final/test/end2end/botanic1005_01_s0/live_fulladapt_live
+botanic1005_01,Full continuous adaptation,1,17.83831274393062,ok,510,12745,517,21025.6,outputs/final/test/end2end/botanic1005_01_s1/live_fulladapt_live
+botanic1005_01,Full continuous adaptation,2,,incomplete,,,,,outputs/final/test/end2end/botanic1005_01_s2/live_fulladapt_live
+botanic1005_01,Full continuous adaptation,3,,incomplete,,,,,outputs/final/test/end2end/botanic1005_01_s3/live_fulladapt_live
+botanic1005_01,Full continuous adaptation,4,17.925025220386168,ok,507,12670,514,21478.9,outputs/final/test/end2end/botanic1005_01_s4/live_fulladapt_live
+botanic1005_01,Ours,0,14.847699392825897,ok,13,235,22,1566.8,outputs/sweep_botanic/test/end2end/botanic1005_01_anchors10_s0/live_anchors10_live
+botanic1005_01,Ours,1,15.367758666425772,ok,13,235,22,1567.6,outputs/sweep_botanic/test/end2end/botanic1005_01_anchors10_s1/live_anchors10_live
+botanic1005_01,Ours,2,15.502120807098672,ok,13,235,22,1555.1,outputs/sweep_botanic/test/end2end/botanic1005_01_anchors10_s2/live_anchors10_live
+botanic1005_01,Ours,3,15.286949875417013,ok,13,235,22,1096.0,outputs/sweep_botanic/test/end2end/botanic1005_01_anchors10_s3/live_anchors10_live
+botanic1005_01,Ours,4,15.232908530738968,ok,13,235,22,1094.3,outputs/sweep_botanic/test/end2end/botanic1005_01_anchors10_s4/live_anchors10_live
+kitti00,Omnidata,0,11.473313757339294,ok,,,,,outputs/final/test/end2end/kitti00_s0_f0-1000/omni
+kitti00,Omnidata,1,11.407482362697284,ok,,,,,outputs/final/test/end2end/kitti00_s1_f0-1000/omni
+kitti00,Omnidata,2,11.503105721038809,ok,,,,,outputs/final/test/end2end/kitti00_s2_f0-1000/omni
+kitti00,Omnidata,3,11.489769592439263,ok,,,,,outputs/final/test/end2end/kitti00_s3_f0-1000/omni
+kitti00,Omnidata,4,11.401881404337571,ok,,,,,outputs/final/test/end2end/kitti00_s4_f0-1000/omni
+kitti00,Frozen VGGT,0,15.69710974280162,ok,,,,,outputs/final/test/end2end/kitti00_s0_f0-1000/base
+kitti00,Frozen VGGT,1,15.90257138862517,ok,,,,,outputs/final/test/end2end/kitti00_s1_f0-1000/base
+kitti00,Frozen VGGT,2,15.964663509672832,ok,,,,,outputs/final/test/end2end/kitti00_s2_f0-1000/base
+kitti00,Frozen VGGT,3,15.92024510064295,ok,,,,,outputs/final/test/end2end/kitti00_s3_f0-1000/base
+kitti00,Frozen VGGT,4,15.809566010628291,ok,,,,,outputs/final/test/end2end/kitti00_s4_f0-1000/base
+kitti00,Full continuous adaptation,0,15.132022997497726,ok,426,10645,433,8458.7,outputs/final/test/end2end/kitti00_s0_f0-1000/live_fulladapt_live
+kitti00,Full continuous adaptation,1,14.805921314665168,ok,424,10595,431,8310.4,outputs/final/test/end2end/kitti00_s1_f0-1000/live_fulladapt_live
+kitti00,Full continuous adaptation,2,14.813581893312977,ok,426,10645,433,8343.7,outputs/final/test/end2end/kitti00_s2_f0-1000/live_fulladapt_live
+kitti00,Full continuous adaptation,3,15.182354755286932,ok,424,10595,431,8360.2,outputs/final/test/end2end/kitti00_s3_f0-1000/live_fulladapt_live
+kitti00,Full continuous adaptation,4,14.416443528483102,ok,423,10570,430,8357.6,outputs/final/test/end2end/kitti00_s4_f0-1000/live_fulladapt_live
+kitti00,Ours,0,15.643056849339194,ok,12,205,21,985.8,outputs/final/test/end2end/kitti00_s0_f0-1000/live_ours_live
+kitti00,Ours,1,15.457644606130653,ok,12,205,21,973.9,outputs/final/test/end2end/kitti00_s1_f0-1000/live_ours_live
+kitti00,Ours,2,15.45307292689474,ok,12,205,21,921.9,outputs/final/test/end2end/kitti00_s2_f0-1000/live_ours_live
+kitti00,Ours,3,15.651155345786162,ok,12,205,21,927.5,outputs/final/test/end2end/kitti00_s3_f0-1000/live_ours_live
+kitti00,Ours,4,15.389373607970763,ok,12,205,21,900.4,outputs/final/test/end2end/kitti00_s4_f0-1000/live_ours_live
+kitti00full,Omnidata,0,110.71138610519398,ok,,,,,outputs/final/test/end2end/kitti00full_s0/omni
+kitti00full,Omnidata,1,110.67126754770386,ok,,,,,outputs/final/test/end2end/kitti00full_s1/omni
+kitti00full,Omnidata,2,110.50194252979179,ok,,,,,outputs/final/test/end2end/kitti00full_s2/omni
+kitti00full,Omnidata,3,110.52940063028916,ok,,,,,outputs/final/test/end2end/kitti00full_s3/omni
+kitti00full,Omnidata,4,110.94231784328304,ok,,,,,outputs/final/test/end2end/kitti00full_s4/omni
+kitti00full,Frozen VGGT,0,100.90798815592,ok,,,,,outputs/final/test/end2end/kitti00full_s0/base
+kitti00full,Frozen VGGT,1,100.86232963809923,ok,,,,,outputs/final/test/end2end/kitti00full_s1/base
+kitti00full,Frozen VGGT,2,101.00127578619629,ok,,,,,outputs/final/test/end2end/kitti00full_s2/base
+kitti00full,Frozen VGGT,3,100.97329866226016,ok,,,,,outputs/final/test/end2end/kitti00full_s3/base
+kitti00full,Frozen VGGT,4,100.99208631806215,ok,,,,,outputs/final/test/end2end/kitti00full_s4/base
+kitti00full,Full continuous adaptation,0,104.00597828208521,ok,2321,58020,2328,24820.4,outputs/final/test/end2end/kitti00full_s0/live_fulladapt_live
+kitti00full,Full continuous adaptation,1,103.53253043612467,ok,2320,57995,2327,24898.3,outputs/final/test/end2end/kitti00full_s1/live_fulladapt_live
+kitti00full,Full continuous adaptation,2,103.81979825590129,ok,2320,57995,2327,24693.3,outputs/final/test/end2end/kitti00full_s2/live_fulladapt_live
+kitti00full,Full continuous adaptation,3,104.32984375898899,ok,2314,57845,2321,24658.9,outputs/final/test/end2end/kitti00full_s3/live_fulladapt_live
+kitti00full,Full continuous adaptation,4,104.08966918935563,ok,2316,57895,2323,34019.8,outputs/final/test/end2end/kitti00full_s4/live_fulladapt_live
+kitti00full,Ours,0,101.61509747682287,ok,30,1150,39,4313.1,outputs/final/test/end2end/kitti00full_s0/live_ours_live
+kitti00full,Ours,1,102.08274906914227,ok,30,1150,39,2965.3,outputs/final/test/end2end/kitti00full_s1/live_ours_live
+kitti00full,Ours,2,102.19182948890841,ok,30,1150,39,2967.2,outputs/final/test/end2end/kitti00full_s2/live_ours_live
+kitti00full,Ours,3,102.63748626778194,ok,30,1150,39,2976.2,outputs/final/test/end2end/kitti00full_s3/live_ours_live
+kitti00full,Ours,4,101.81145251260553,ok,30,1150,39,2978.5,outputs/final/test/end2end/kitti00full_s4/live_ours_live
+kitti03,Omnidata,0,0.9763265950662825,ok,,,,,outputs/final/test/end2end/kitti03_s0/omni
+kitti03,Omnidata,1,0.9753581917720375,ok,,,,,outputs/final/test/end2end/kitti03_s1/omni
+kitti03,Omnidata,2,0.9753414321104777,ok,,,,,outputs/final/test/end2end/kitti03_s2/omni
+kitti03,Omnidata,3,0.9732040415268159,ok,,,,,outputs/final/test/end2end/kitti03_s3/omni
+kitti03,Omnidata,4,0.9758167381690911,ok,,,,,outputs/final/test/end2end/kitti03_s4/omni
+kitti03,Frozen VGGT,0,2.3052997932356423,ok,,,,,outputs/final/test/end2end/kitti03_s0/base
+kitti03,Frozen VGGT,1,2.3124135577678597,ok,,,,,outputs/final/test/end2end/kitti03_s1/base
+kitti03,Frozen VGGT,2,2.3104554625026807,ok,,,,,outputs/final/test/end2end/kitti03_s2/base
+kitti03,Frozen VGGT,3,2.310571111363979,ok,,,,,outputs/final/test/end2end/kitti03_s3/base
+kitti03,Frozen VGGT,4,2.307707877367513,ok,,,,,outputs/final/test/end2end/kitti03_s4/base
+kitti03,Ours,0,1.264390737614808,ok,8,105,17,664.7,outputs/final/test/end2end/kitti03_s0/live_ours_live
+kitti03,Ours,1,1.171710821845272,ok,8,105,17,650.9,outputs/final/test/end2end/kitti03_s1/live_ours_live
+kitti03,Ours,2,1.1836028933461316,ok,8,105,17,634.4,outputs/final/test/end2end/kitti03_s2/live_ours_live
+kitti03,Ours,3,1.235616195199204,ok,8,105,17,635.4,outputs/final/test/end2end/kitti03_s3/live_ours_live
+kitti03,Ours,4,1.3313387566400299,ok,8,105,17,630.0,outputs/final/test/end2end/kitti03_s4/live_ours_live
+kitti04,Omnidata,0,0.7662882137860743,ok,,,,,outputs/final/test/end2end/kitti04_s0/omni
+kitti04,Omnidata,1,0.7656501376574505,ok,,,,,outputs/final/test/end2end/kitti04_s1/omni
+kitti04,Omnidata,2,0.7661384919060188,ok,,,,,outputs/final/test/end2end/kitti04_s2/omni
+kitti04,Omnidata,3,0.767497409614871,ok,,,,,outputs/final/test/end2end/kitti04_s3/omni
+kitti04,Omnidata,4,0.7672166129964508,ok,,,,,outputs/final/test/end2end/kitti04_s4/omni
+kitti04,Frozen VGGT,0,0.27146886301629497,ok,,,,,outputs/final/test/end2end/kitti04_s0/base
+kitti04,Frozen VGGT,1,0.27485948581225295,ok,,,,,outputs/final/test/end2end/kitti04_s1/base
+kitti04,Frozen VGGT,2,0.2728549059014274,ok,,,,,outputs/final/test/end2end/kitti04_s2/base
+kitti04,Frozen VGGT,3,0.2744687000673871,ok,,,,,outputs/final/test/end2end/kitti04_s3/base
+kitti04,Frozen VGGT,4,0.2729447381682234,ok,,,,,outputs/final/test/end2end/kitti04_s4/base
+kitti04,Ours,0,0.2567615594532941,ok,8,105,17,466.2,outputs/final/test/end2end/kitti04_s0/live_ours_live
+kitti04,Ours,1,0.2554550221865387,ok,8,105,17,460.2,outputs/final/test/end2end/kitti04_s1/live_ours_live
+kitti04,Ours,2,0.26231038106080773,ok,8,105,17,461.6,outputs/final/test/end2end/kitti04_s2/live_ours_live
+kitti04,Ours,3,0.26085071414846006,ok,8,105,17,466.9,outputs/final/test/end2end/kitti04_s3/live_ours_live
+kitti04,Ours,4,0.2529822985519316,ok,8,105,17,458.5,outputs/final/test/end2end/kitti04_s4/live_ours_live
+m2dgr_street01,Omnidata,0,52.79620391104443,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s0/omni
+m2dgr_street01,Omnidata,1,54.96587842398492,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s1/omni
+m2dgr_street01,Omnidata,2,59.36914161825857,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s2/omni
+m2dgr_street01,Omnidata,3,58.67219033821125,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s3/omni
+m2dgr_street01,Omnidata,4,56.139868220029975,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s4/omni
+m2dgr_street01,Frozen VGGT,0,36.69046368873398,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s0/base
+m2dgr_street01,Frozen VGGT,1,37.741783648820956,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s1/base
+m2dgr_street01,Frozen VGGT,2,37.77906179677074,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s2/base
+m2dgr_street01,Frozen VGGT,3,37.27163360801782,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s3/base
+m2dgr_street01,Frozen VGGT,4,36.656815910147955,ok,,,,,outputs/final/test/end2end/m2dgr_street01_s4/base
+m2dgr_street01,Full continuous adaptation,0,37.626158053765764,ok,897,22420,904,10648.1,outputs/final/test/end2end/m2dgr_street01_s0/live_fulladapt_live
+m2dgr_street01,Full continuous adaptation,1,33.63698159490021,ok,900,22495,907,25520.8,outputs/final/test/end2end/m2dgr_street01_s1/live_fulladapt_live
+m2dgr_street01,Full continuous adaptation,2,30.94665919322766,ok,899,22470,906,43238.9,outputs/final/test/end2end/m2dgr_street01_s2/live_fulladapt_live
+m2dgr_street01,Full continuous adaptation,3,33.50010316313704,ok,897,22420,904,10712.7,outputs/final/test/end2end/m2dgr_street01_s3/live_fulladapt_live
+m2dgr_street01,Full continuous adaptation,4,32.58800262917971,ok,908,22695,915,10864.6,outputs/final/test/end2end/m2dgr_street01_s4/live_fulladapt_live
+m2dgr_street01,Ours,0,26.70884743380879,ok,14,270,23,2877.4,outputs/final/test/end2end/m2dgr_street01_s0/live_ours_live
+m2dgr_street01,Ours,1,28.15979556086928,ok,14,270,23,2690.8,outputs/final/test/end2end/m2dgr_street01_s1/live_ours_live
+m2dgr_street01,Ours,2,34.0349674401086,ok,14,270,23,2069.8,outputs/final/test/end2end/m2dgr_street01_s2/live_ours_live
+m2dgr_street01,Ours,3,29.21658902935815,ok,13,235,22,2045.0,outputs/final/test/end2end/m2dgr_street01_s3/live_ours_live
+m2dgr_street01,Ours,4,29.457164227987047,ok,13,235,22,2889.1,outputs/final/test/end2end/m2dgr_street01_s4/live_ours_live
+m2dgr_street02,Omnidata,0,164.04621609494617,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s0/omni
+m2dgr_street02,Omnidata,1,164.59295673191554,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s1/omni
+m2dgr_street02,Omnidata,2,165.21639923572795,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s2/omni
+m2dgr_street02,Omnidata,3,165.70297345548158,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s3/omni
+m2dgr_street02,Omnidata,4,160.504398889123,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s4/omni
+m2dgr_street02,Frozen VGGT,0,127.65586119699567,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s0/base
+m2dgr_street02,Frozen VGGT,1,121.87529661505405,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s1/base
+m2dgr_street02,Frozen VGGT,2,133.59730460985347,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s2/base
+m2dgr_street02,Frozen VGGT,3,126.08240336952844,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s3/base
+m2dgr_street02,Frozen VGGT,4,128.2256910002712,ok,,,,,outputs/final/test/end2end/m2dgr_street02_s4/base
+m2dgr_street02,Full continuous adaptation,0,114.10155663757143,ok,622,15545,629,7660.0,outputs/final/test/end2end/m2dgr_street02_s0/live_fulladapt_live
+m2dgr_street02,Full continuous adaptation,1,114.77310780571074,ok,621,15520,628,7145.1,outputs/final/test/end2end/m2dgr_street02_s1/live_fulladapt_live
+m2dgr_street02,Full continuous adaptation,2,117.41230040992741,ok,612,15295,619,6997.5,outputs/final/test/end2end/m2dgr_street02_s2/live_fulladapt_live
+m2dgr_street02,Full continuous adaptation,3,123.14094522038218,ok,582,14545,589,6729.6,outputs/final/test/end2end/m2dgr_street02_s3/live_fulladapt_live
+m2dgr_street02,Full continuous adaptation,4,116.05875828654764,ok,625,15620,632,7169.8,outputs/final/test/end2end/m2dgr_street02_s4/live_fulladapt_live
+m2dgr_street02,Ours,0,46.32873224175647,ok,11,175,20,1672.5,outputs/final/test/end2end/m2dgr_street02_s0/live_ours_live
+m2dgr_street02,Ours,1,51.46534709468669,ok,11,175,20,1296.6,outputs/final/test/end2end/m2dgr_street02_s1/live_ours_live
+m2dgr_street02,Ours,2,43.336742176155035,ok,11,175,20,1317.8,outputs/final/test/end2end/m2dgr_street02_s2/live_ours_live
+m2dgr_street02,Ours,3,45.346745609987835,ok,11,175,20,1317.3,outputs/final/test/end2end/m2dgr_street02_s3/live_ours_live
+m2dgr_street02,Ours,4,45.0090448026835,ok,11,175,20,1298.2,outputs/final/test/end2end/m2dgr_street02_s4/live_ours_live
+botanic1005_01,"(superseded) Ours, final recipe 7 anchors x 4",0,16.02549913042451,ok,14,270,23,1655.6,outputs/final/test/end2end/botanic1005_01_s0/live_ours_live
+botanic1005_01,"(superseded) Ours, final recipe 7 anchors x 4",1,16.359701459271495,ok,14,270,23,2759.8,outputs/final/test/end2end/botanic1005_01_s1/live_ours_live
+botanic1005_01,"(superseded) Ours, final recipe 7 anchors x 4",2,16.77041726495867,ok,14,270,23,2697.0,outputs/final/test/end2end/botanic1005_01_s2/live_ours_live
+botanic1005_01,"(superseded) Ours, final recipe 7 anchors x 4",3,16.008408767512535,ok,14,270,23,2821.8,outputs/final/test/end2end/botanic1005_01_s3/live_ours_live
+botanic1005_01,"(superseded) Ours, final recipe 7 anchors x 4",4,16.002171068173904,ok,14,270,23,2748.6,outputs/final/test/end2end/botanic1005_01_s4/live_ours_live

@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 3022 stamps and poses from: /home/stud/treh/ada-slam/data/CitrusFarm/06_14B/traj_tum.txt
+Loaded 3022 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 3022 of max. 3022 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/CitrusFarm/06_14B/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[-0.99982195 -0.00696947  0.01753556]
+ [-0.01700864 -0.06957566 -0.99743167]
+ [ 0.00817161 -0.99755233  0.06944473]]
+Translation of alignment:
+[-1.85701135e+00 -2.83507645e+01 -7.92044984e-03]
+Scale correction: 0.06489292996292019
+--------------------------------------------------------------------------------
+Compared 3022 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	28.413554
+      mean	4.875123
+    median	3.934600
+       min	0.274855
+      rmse	7.515542
+       sse	170692.734723
+       std	5.719838
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...

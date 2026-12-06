@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 2847 stamps and poses from: /home/stud/treh/ada-slam/data/RELLIS/00000/traj_tum.txt
+Loaded 2847 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 2847 of max. 2847 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/RELLIS/00000/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[-0.95063641 -0.05094873  0.3060958 ]
+ [-0.30845193  0.04745153 -0.95005566]
+ [ 0.03387942 -0.99757334 -0.06082439]]
+Translation of alignment:
+[-3.43971716 33.90611283  1.27205172]
+Scale correction: 10.734763938179048
+--------------------------------------------------------------------------------
+Compared 2847 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	48.204392
+      mean	23.835322
+    median	23.439703
+       min	2.210076
+      rmse	27.047496
+       sse	2082771.307025
+       std	12.784539
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...

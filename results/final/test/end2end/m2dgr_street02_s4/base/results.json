@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/m2dgr_street02_s4/base",
+  "split_at": 18265,
+  "ate_all": 128.2256910002712,
+  "ate_seen": 128.2256910002712,
+  "n_seen": 18265,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 18265
+}

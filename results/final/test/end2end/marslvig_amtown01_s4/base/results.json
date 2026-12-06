@@ -1,0 +1,11 @@
+{
+  "label": "base VGGT depth / Omnidata normals",
+  "output": "outputs/final/test/end2end/marslvig_amtown01_s4/base",
+  "split_at": 12012,
+  "ate_all": 15.573960381519676,
+  "ate_seen": 15.573960381519676,
+  "n_seen": 12012,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 12012
+}

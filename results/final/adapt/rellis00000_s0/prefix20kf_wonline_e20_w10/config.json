@@ -1,0 +1,65 @@
+{
+  "rank": 8,
+  "alpha": 8,
+  "targets": [
+    "attn.qkv",
+    "attn.proj",
+    "mlp.fc1",
+    "mlp.fc2"
+  ],
+  "lora_patch_embed": false,
+  "vggt_hw": [
+    322,
+    518
+  ],
+  "weights": "pretrained_models/vggt",
+  "trainable_params": 6291456,
+  "adapt_style": "wonline",
+  "epochs": 20,
+  "batch_size": 2,
+  "window_size": 10,
+  "n_units": 11,
+  "steps_per_epoch": 100,
+  "samples_per_epoch": 20,
+  "lr": 0.0001,
+  "weight_decay": 0.0,
+  "grad_clip": 1.0,
+  "lambda_pose": 1.0,
+  "coupled_scale": true,
+  "normalize_target": false,
+  "gauge_clamp": 2.0,
+  "gauge_min_pixels": 256,
+  "p_single_view": 1,
+  "max_left": 4,
+  "max_right": 4,
+  "radius": 8,
+  "scene": "outputs/final/extract/rellis00000_s0/prefix20kf",
+  "context_kf": 0,
+  "context_stride": 1,
+  "split_at": 170,
+  "train_end": 169,
+  "seed": 0,
+  "train_frac": 1.0,
+  "kf_fraction": 1.0,
+  "val_source": "tail",
+  "init_adapter": null,
+  "n_train_kf": 20,
+  "n_val_kf": 0,
+  "val_kf": [],
+  "keep_best": false,
+  "checkpoint_every": 0,
+  "saved_epoch": 10,
+  "eval_history": [
+    {
+      "tag": "base",
+      "train_l1": 0.17867211187258364,
+      "val_l1": null
+    },
+    {
+      "tag": "w10",
+      "train_l1": 0.12229340719059109,
+      "val_l1": null
+    }
+  ],
+  "train_seconds": 1903.2
+}

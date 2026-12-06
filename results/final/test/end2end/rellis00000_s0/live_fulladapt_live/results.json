@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/final/test/end2end/rellis00000_s0/live_fulladapt_live",
+  "split_at": 2847,
+  "ate_all": 27.40522109979123,
+  "ate_seen": 27.40522109979123,
+  "n_seen": 2847,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 2847
+}

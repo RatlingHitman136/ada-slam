@@ -1,0 +1,11 @@
+{
+  "label": "VGGT adapted ONLINE (wonline, 5 steps/kf) / Omnidata normals",
+  "output": "outputs/final/test/end2end/citrus06_14b_s3/live_fulladapt_live",
+  "split_at": 3022,
+  "ate_all": 5.956574670860447,
+  "ate_seen": 5.956574670860447,
+  "n_seen": 3022,
+  "ate_unseen": null,
+  "n_unseen": 0,
+  "n_all": 3022
+}

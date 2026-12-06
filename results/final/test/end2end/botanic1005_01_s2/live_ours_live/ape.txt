@@ -1,0 +1,35 @@
+--------------------------------------------------------------------------------
+Loaded 4327 stamps and poses from: /home/stud/treh/ada-slam/data/BotanicGarden/1005_01/traj_tum.txt
+Loaded 4327 stamps and poses from: traj_full.txt
+--------------------------------------------------------------------------------
+Synchronizing trajectories...
+Found 4327 of max. 4327 possible matching timestamps between...
+	/home/stud/treh/ada-slam/data/BotanicGarden/1005_01/traj_tum.txt
+and:	traj_full.txt
+..with max. time diff.: 0.01 (s) and time offset: 0.0 (s).
+--------------------------------------------------------------------------------
+Aligning using Umeyama's method... (with scale correction)
+Rotation of alignment:
+[[ 0.17243191  0.01046179  0.98496588]
+ [-0.98471212  0.02688812  0.17210189]
+ [-0.02468339 -0.9995837   0.01493822]]
+Translation of alignment:
+[-32.61245225 -12.54187945  -2.27203734]
+Scale correction: 5.329127304989579
+--------------------------------------------------------------------------------
+Compared 4327 absolute pose pairs.
+Calculating APE for translation part pose relation...
+--------------------------------------------------------------------------------
+APE w.r.t. translation part (m)
+(with Sim(3) Umeyama alignment)
+
+       max	45.587311
+      mean	13.525072
+    median	11.843012
+       min	2.179633
+      rmse	16.770417
+       sse	1216955.315707
+       std	9.915610
+
+--------------------------------------------------------------------------------
+Saving results to evo.zip...
