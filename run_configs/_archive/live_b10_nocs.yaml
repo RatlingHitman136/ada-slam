@@ -162,12 +162,22 @@ online:
   select_policy: all                  # 'all' | 'every_k' | 'first_n'
   select_k: 2                         # every_k ONLY
   select_n: 100                       # first_n ONLY
+  select_frames: []                  # fixed ONLY: absolute frame indices to train at, ascending
+  domain_kf: 0                        # >0 = one unit on the first domain_kf keyframes before any other (frames never replayed)
+  domain_steps: 0                     # domain unit's passes over its window; 0 = steps_per_kf
+  select_retry: false                 # true = a selected arrival refused by reproj/loss gate passes selection to the next arrival
+  anchor_random: false                # true = the start burst's select_n arrivals drawn once from range(select_n * select_k), seeded
   # the rotation gate (online/rotation.py) and the window source - off / recent = as before
   rot_gate: 'off'                     # 'off' | 'observe' | 'on'
   rot_on_deg: 30.0                    # block when the net rotation from target to newest keyframe > this, deg
   rot_off_deg: 15.0                   # release after rot_clear arrivals below this, deg
   rot_clear: 2                        # calm arrivals needed to release
   window_source: recent               # 'recent' = last window_size slots | 'accepted' = last keyframes every gate accepted
+  straight_decay: 0.5                 # straights ONLY: weight factor per later straight section, (0, 1]
+  straight_margin: 5                  # straights ONLY: keyframes each side of a turn that are not straight
+  straight_min_len: 8                 # straights ONLY: shorter straight sections are not drawn from
+  straight_draw: sections             # straights ONLY: 'sections' (n_j * decay**j) | 'exp' (truncated exponential over the lined-up straights)
+  straight_exp_scale: 60.0            # straights + exp ONLY: decay length in keyframes of straight
   # the reprojection gate (online/reproj.py) - off = as before
   reproj_gate: 'off'                  # 'off' | 'observe' (log only) | 'on'
   reproj_refs: 2                      # previous keyframes reprojected onto the target
@@ -178,6 +188,7 @@ online:
   # output
   checkpoint_every_kf: 0              # 0 = off; N = a loadable adapter dir every N
                                       # adapted keyframes
+  dump_targets: false                # true = every arrival's pseudo-GT target + mask to targets.npz
 
 # ---------------------------------------------------------------- what scores the arms
 end2end:

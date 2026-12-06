@@ -34,6 +34,10 @@ ARRIVAL_LOG = 'arrival_log.json'    # one row per distinct arrival: every gate's
 REPROJ_LOG = 'reproj_log.json'      # reproj_gate: every arrival's per-reference agreement statistics + verdict
 ROTATION_LOG = 'rotation_log.json'  # rot_gate: every arrival's own / look-ahead rotation rate, reference,
                                     # latch state and event
+TURN_LOG = 'turn_log.json'          # select_policy turn_onsets: every onset the detector considered, accepted or not
+STRAIGHTS_LOG = 'straights_log.json'  # window_source straights: every window's straight sections, weights and frames
+TARGET_DUMP = 'targets.npz'         # dump_targets: every arrival's frame, disps_up[hi] (float16) and
+                                    # training mask (bit-packed), stream resolution
 
 
 def make_record(arm_out, split_at):
@@ -133,6 +137,18 @@ def run_online_adapt(runner, online_cfg, e2e_cfg, adapt_out, ckpt_dir, arm_out, 
         if trainer.rotgate is not None and trainer.rotgate.log:
             json.dump(trainer.rotgate.log, open(f'{adapt_out}/{ROTATION_LOG}', 'w'))
             print(f'rotation log in {adapt_out}/{ROTATION_LOG}')
+        if trainer.turndet is not None and trainer.turndet.log:
+            json.dump(trainer.turndet.log, open(f'{adapt_out}/{TURN_LOG}', 'w'))
+            print(f'turn-onset log in {adapt_out}/{TURN_LOG}')
+        if trainer.straights is not None and trainer.straights.log:
+            json.dump(trainer.straights.log, open(f'{adapt_out}/{STRAIGHTS_LOG}', 'w'))
+            print(f'straight-section windows in {adapt_out}/{STRAIGHTS_LOG}')
+        if trainer.target_dump:
+            import numpy as np
+            fr, disp, mask = zip(*trainer.target_dump)
+            np.savez(f'{adapt_out}/{TARGET_DUMP}', frames=np.array(fr), disp=np.stack(disp),
+                     mask=np.packbits(np.stack(mask), axis=-1), hw=np.array(disp[0].shape))
+            print(f'{len(fr)} pseudo-GT targets in {adapt_out}/{TARGET_DUMP}')
     finally:
         prior.release()          # in a finally: a crashed run otherwise strands ~2.5 GB
     free_vram('online adapt')

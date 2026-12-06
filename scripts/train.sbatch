@@ -1,5 +1,6 @@
 #!/bin/bash
 #SBATCH --job-name="ada_slam"
+#SBATCH --partition=NORMAL
 #SBATCH --nodes=1
 #SBATCH --cpus-per-task=5
 #SBATCH --gres=gpu:1,VRAM:48G

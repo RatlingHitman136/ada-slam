@@ -1,0 +1,4 @@
+inherit_from: config/rellis_config.yaml   # the recipe's tracking config - this file changes ONE knob (BotanicGarden sweep, 2026-11-23)
+Tracking:
+  frontend:
+    keyframe_thresh: 5.5    # 4.0 in the recipe; probes past the kf5 optimum (M2DGR fell off a cliff between 5 and 6)

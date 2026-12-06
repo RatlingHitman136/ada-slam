@@ -1,0 +1,4 @@
+inherit_from: config/rellis_config.yaml   # the recipe's tracking config - this file changes ONE knob (BotanicGarden sweep, 2026-11-23)
+Tracking:
+  frontend:
+    keyframe_thresh: 5.0    # 4.0 in the recipe; 5.0 was the best frozen street_01 setting (37.7 -> 31.4)

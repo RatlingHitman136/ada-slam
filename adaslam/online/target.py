@@ -83,6 +83,101 @@ class AcceptedPool:
         return sorted(set(slots))
 
 
+def straight_sections(ps, newest, margin, min_len):
+    """Straight sections [(a, b)] (inclusive slots) of smoothed yaw `ps` over slots 0..newest, oldest first.
+
+    Turns are turns.py's coarse segments whose net heading change reaches COARSE_NET (45 deg - the same acceptance
+    as the onset rule, so a 25 deg kink stays straight), padded by `margin` keyframes; only slots whose centred
+    coarse score is fully known (<= newest - (COARSE_H + SMOOTH // 2 + 2) = newest - 16) are labelled, so the newest
+    keyframes are never called straight on half a window. Sections shorter than `min_len` are dropped.
+    """
+    from .turns import COARSE_H, COARSE_NET, COARSE_OFF, COARSE_ON, SMOOTH, centred, segments
+    known = newest - (COARSE_H + SMOOTH // 2 + 2)
+    if known < 0:
+        return []
+    ps = ps[:newest + 1]; last = newest - 2
+    coarse = centred(ps, COARSE_H)[:len(ps) - COARSE_H - SMOOTH // 2]
+    turn = np.zeros(known + 1, bool)
+    for a, b, _ in segments(coarse, COARSE_ON, COARSE_OFF):
+        if abs(ps[min(b + COARSE_H, last)] - ps[max(a - COARSE_H, 0)]) >= COARSE_NET:
+            turn[max(0, a - margin):min(known, b + margin) + 1] = True
+    out, start = [], None
+    for i, t in enumerate(np.r_[turn, True]):
+        if not t and start is None:
+            start = i
+        elif t and start is not None:
+            if i - start >= min_len:
+                out.append((start, i - 1))
+            start = None
+    return out
+
+
+def draw_straights(sections, hi, k, decay, rng):
+    """`k` distinct slots (never `hi`) from `sections`: a section with probability n_j * decay**j over those not yet
+    exhausted, then a slot uniformly inside it. Fewer than `k` when the sections hold fewer slots."""
+    pools = [[s for s in range(a, b + 1) if s != hi] for a, b in sections]
+    w = np.array([(b - a + 1) * decay ** j for j, (a, b) in enumerate(sections)], float)
+    out = []
+    while len(out) < k:
+        alive = np.array([len(p) > 0 for p in pools])
+        if not alive.any():
+            break
+        p = np.where(alive, w, 0.0)
+        j = int(rng.choice(len(pools), p=p / p.sum()))
+        out.append(pools[j].pop(int(rng.integers(len(pools[j])))))
+    return out
+
+
+def draw_exp(sections, hi, k, scale, rng):
+    """`k` distinct slots (never `hi`) from `sections` lined up end to end, oldest first, with turns cut out: index i of
+    that line is picked with probability proportional to exp(-i / scale). That is a continuous exponential with mean
+    `scale` (in keyframes), truncated at the line's length and rounded down to a keyframe; drawing without replacement
+    is the same as redrawing a value that rounds to a keyframe already taken. Returns (slots, the line's length)."""
+    line = [s for a, b in sections for s in range(a, b + 1) if s != hi]
+    if not line:
+        return [], 0
+    p = np.exp(-np.arange(len(line)) / float(scale))
+    pick = rng.choice(len(line), size=min(k, len(line)), replace=False, p=p / p.sum())
+    return [line[int(i)] for i in pick], len(line)
+
+
+class StraightSampler:
+    """window_source 'straights': the unit's target plus window_size-1 keyframes drawn from the straight sections
+    seen so far (straight_sections, then draw_straights or draw_exp by straight_draw; 'weights' in the log are the
+    section weights for 'sections' and each section's share of the draws for 'exp'). Segmentation is recomputed from the current poses on every
+    call, so it follows BA. Falls back to all settled slots 0..hi as one section while no straight exists yet."""
+
+    def __init__(self, cfg):
+        self.cfg = cfg
+        self.log = []          # one row per call: sections, weights, drawn frames
+
+    @torch.no_grad()
+    def window(self, video, hi, rng, frame_of):
+        from .turns import yaw_series
+        newest = int(video.counter.value) - 1
+        ps = yaw_series(video.poses[:newest + 1].float().cpu().numpy())
+        secs = straight_sections(ps, newest, self.cfg.straight_margin, self.cfg.straight_min_len)
+        secs = [(a, min(b, hi)) for a, b in secs if a <= hi]          # never past the unit's own (settled) target
+        fallback = not secs
+        if fallback:
+            secs = [(0, hi)]
+        if self.cfg.straight_draw == 'exp':
+            drawn, n_line = draw_exp(secs, hi, self.cfg.window_size - 1, self.cfg.straight_exp_scale, rng)
+            # expected draws per section under the truncated exponential (logged in place of section weights)
+            edges = np.cumsum([0] + [b - a + 1 - (a <= hi <= b) for a, b in secs])
+            c = lambda x: 1 - np.exp(-x / self.cfg.straight_exp_scale)
+            weights = [float((c(edges[j + 1]) - c(edges[j])) / c(n_line)) if n_line else 0.0 for j in range(len(secs))]
+        else:
+            drawn = draw_straights(secs, hi, self.cfg.window_size - 1, self.cfg.straight_decay, rng)
+            weights = [float((b - a + 1) * self.cfg.straight_decay ** j) for j, (a, b) in enumerate(secs)]
+        slots = sorted(set(drawn) | {hi})
+        self.log.append({'target_frame': frame_of(hi), 'newest': newest, 'fallback': fallback,
+                         'sections': [[frame_of(a), frame_of(b)] for a, b in secs],
+                         'draw': self.cfg.straight_draw, 'weights': weights,
+                         'window_frames': [frame_of(s) for s in slots]})
+        return slots
+
+
 
 class LiveSampler:
     """Builds training samples from a DepthVideo. Holds only sizes - the state is the video's."""

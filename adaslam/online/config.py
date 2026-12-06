@@ -36,11 +36,13 @@ BREAKER_SERVES = ('adapted', 'base')
 
 # Which arrivals get a unit at all - see OnlineConfig.select_policy. 'all' is every arrival, the only
 # behaviour before the field existed.
-SELECT_POLICIES = ('all', 'every_k', 'first_n')
+SELECT_POLICIES = ('all', 'every_k', 'first_n', 'turns', 'turns_block', 'turn_onsets', 'fixed')
 # The rotation gate - see OnlineConfig.rot_gate.
 ROT_GATES = ('off', 'observe', 'on')
 # Where a unit's training window comes from - see OnlineConfig.window_source.
-WINDOW_SOURCES = ('recent', 'accepted')
+WINDOW_SOURCES = ('recent', 'accepted', 'straights', 'all_units')
+# How window_source 'straights' draws its keyframes - see OnlineConfig.straight_draw.
+STRAIGHT_DRAWS = ('sections', 'exp')
 # The reprojection gate - see OnlineConfig.reproj_gate.
 REPROJ_GATES = ('off', 'observe', 'on')
 REPROJ_REGIONS = ('mask', 'all')
@@ -386,11 +388,32 @@ class OnlineConfig:
     # trains every one - the behaviour before this field existed, and select() returns before counting
     # anything. 'every_k' trains every select_k-th arrival (the unit-count control for any gate that
     # skips units), 'first_n' the first select_n units and then never again (the adapted model keeps
-    # serving). A skipped arrival still enters the 'recent' window of the next unit, so the saving is
-    # units, not keyframes seen.
-    select_policy: str           # 'all' | 'every_k' | 'first_n'
-    select_k: int                # every_k ONLY: train when this many arrivals have passed since the last unit
-    select_n: int                # first_n ONLY: units trained before adaptation stops for good
+    # serving). 'turns' trains select_n start units select_k arrivals apart, then ONLY on the arrival where the
+    # rotation latch BLOCKS (a turn enters the lag look-ahead) or RELEASES (the turn is behind) - needs
+    # rot_gate 'observe', so the latch is measured on every arrival and never blocks the arrival it selects.
+    # 'turns_block' is the same but trains only at BLOCK events - before the turn, never on the arrival after it.
+    # 'turn_onsets' trains the select_n start units, then the target whenever the keyframe 5 slots after it is a turn onset found
+    # by the two-scale camera-yaw detector of online/turns.py (look-ahead = lag - 5; lag 45 also catches slow bends).
+    # 'fixed' trains at predetermined frames (select_frames): the first arrival whose target frame is >= the next listed
+    # frame, so a schedule found by another run (e.g. turn_onsets at lag 45) can be replayed at any lag.
+    # A skipped arrival still enters the 'recent' window of the next unit, so the saving is units, not
+    # keyframes seen.
+    select_policy: str           # 'all' | 'every_k' | 'first_n' | 'turns' | 'turns_block' | 'turn_onsets' | 'fixed'
+    select_k: int                # every_k: train when this many arrivals have passed since the last unit;
+                                 # turns: spacing of the start units
+    select_n: int                # first_n: units trained before adaptation stops for good; turns: start units
+    select_frames: tuple         # fixed ONLY: absolute frame indices to train at, ascending; () elsewhere
+    # DOMAIN PHASE: before any selected unit, ONE unit on the first domain_kf keyframes (slots 0..domain_kf-1, trained as soon
+    # as all of them are settled, steps_per_kf passes, no gates). Those frames never enter a later window. 0 = off.
+    domain_kf: int
+    domain_steps: int            # domain unit ONLY: shuffled passes over its window (0 = steps_per_kf, like every other unit)
+    # RETRY: an arrival select() let through but the reprojection or loss gate refused is not dropped - the next arrivals are
+    # selected with the same reason until one passes every gate (a turn or anchor unit lands on the first clean keyframe).
+    select_retry: bool
+    # RANDOM ANCHORS: the anchor (start) burst trains at select_n arrival offsets drawn ONCE, at start-up, uniformly without
+    # replacement from range(select_n * select_k) (counted from the first arrival after the domain phase), from a generator
+    # seeded by `seed` - so the set is fixed for the whole run and differs between seeds. false = every select_k-th arrival.
+    anchor_random: bool
 
     # ---------------------------------------------------------------- the rotation gate
     # No adaptation through a turn (online/rotation.py). The target is `lag` keyframes behind the newest,
@@ -407,8 +430,21 @@ class OnlineConfig:
     # any gate said about them - the behaviour before this field existed. 'accepted' = the last
     # window_size keyframes whose arrival passed EVERY gate (target.py:AcceptedPool), so a keyframe any
     # gate refused is never trained on, now or later, and after a refused stretch the window reaches
-    # back past it instead of filling with it. 'wonline' only.
+    # back past it instead of filling with it. 'all_units' = EVERY keyframe a unit trained on so far (anchor + turn phase; the
+    # domain unit's frames excluded), unbounded, plus this target - the window grows by one per unit. 'straights' = the unit's own target plus window_size-1 keyframes drawn
+    # at random from the STRAIGHT sections of the route so far (target.py:StraightSampler): turns are the camera-yaw
+    # detector's coarse segments (online/turns.py) padded by straight_margin, section j is drawn with weight
+    # n_j * straight_decay**j (n_j = its keyframes, j = 0 the first straight), keyframes uniformly inside it. 'wonline' only.
     window_source: str
+    straight_decay: float        # straights ONLY: weight factor per later section, in (0, 1]; 1 = by length alone
+    straight_margin: int         # straights ONLY: keyframes on each side of a turn that are not straight
+    straight_min_len: int        # straights ONLY: shorter straight sections are not drawn from
+    # HOW 'straights' draws. 'sections' = pick a section with weight n_j * straight_decay**j, then a keyframe uniformly
+    # inside it. 'exp' = line the straight keyframes up end to end (oldest first, turns cut out) and pick index i with
+    # probability proportional to exp(-i / straight_exp_scale) - a truncated exponential, so every keyframe is less
+    # likely than every keyframe before it, across AND inside sections; straight_decay is not read.
+    straight_draw: str           # 'sections' | 'exp'
+    straight_exp_scale: float    # exp ONLY: decay length in KEYFRAMES of straight (mean of the untruncated exponential)
 
     # ---------------------------------------------------------------- the reprojection gate
     # Skip a unit whose TARGET depth disagrees with the reproj_refs keyframes before it (online/reproj.py):
@@ -426,6 +462,10 @@ class OnlineConfig:
 
     # ---------------------------------------------------------------- output
     checkpoint_every_kf: int     # 0 = off; N = a full loadable adapter dir every N adapted units
+    # Write every distinct arrival's pseudo-GT target - disps_up[hi] (float16, stream resolution) and its
+    # training mask - to targets.npz beside the adapter, so the targets can be scored offline against an
+    # external depth (M2DGR lidar). Read-only; ~0.4 MB per arrival, so off unless asked for.
+    dump_targets: bool
 
     def __post_init__(self):
         if self.adapt_style not in ONLINE_STYLES:
@@ -621,6 +661,28 @@ class OnlineConfig:
                              f"arrival - say select_policy 'all')")
         if self.select_policy == 'first_n' and self.select_n < 1:
             raise ValueError(f'select_n={self.select_n} under first_n must be >= 1')
+        if self.select_policy == 'turn_onsets':
+            from .turns import MIN_LAG
+            if self.lag < MIN_LAG:
+                raise ValueError(f'select_policy turn_onsets needs lag >= {MIN_LAG} (shift 5 + the 12-keyframe coarse window + smoothing); '
+                                 f'got {self.lag}. lag 45 is the tested setting')
+            if self.select_n < 0 or self.select_k < 1:
+                raise ValueError(f'select_policy turn_onsets needs select_n >= 0 start units and select_k >= 1 (got {self.select_n}, {self.select_k})')
+        if self.select_policy == 'fixed':
+            if not self.select_frames or any(not isinstance(f, int) or f < 0 for f in self.select_frames) \
+                    or list(self.select_frames) != sorted(set(self.select_frames)):
+                raise ValueError(f'select_policy fixed needs select_frames: a non-empty ascending list of distinct frame '
+                                 f'indices (got {self.select_frames!r})')
+        elif self.select_frames:
+            raise ValueError(f'select_frames is read only under select_policy fixed (got {self.select_policy!r})')
+        if self.select_policy in ('turns', 'turns_block'):
+            if self.rot_gate != 'observe':
+                raise ValueError(f"select_policy {self.select_policy!r} needs rot_gate 'observe' (got {self.rot_gate!r}): the latch "
+                                 f"must be measured on every arrival, and 'on' would block the very arrival a "
+                                 f"'block' event selects")
+            if self.select_n < 0 or self.select_k < 1:
+                raise ValueError(f'select_policy {self.select_policy} needs select_n >= 0 start units and select_k >= 1 '
+                                 f'(got {self.select_n}, {self.select_k})')
         if self.rot_gate not in ROT_GATES:
             raise ValueError(f'rot_gate={self.rot_gate!r} is not one of {ROT_GATES}')
         if not 0.0 < self.rot_off_deg <= self.rot_on_deg < 180.0:
@@ -633,6 +695,8 @@ class OnlineConfig:
             raise ValueError(f'reproj_gate={self.reproj_gate!r} is not one of {REPROJ_GATES}')
         if self.reproj_region not in REPROJ_REGIONS:
             raise ValueError(f'reproj_region={self.reproj_region!r} is not one of {REPROJ_REGIONS}')
+        if not isinstance(self.dump_targets, bool):
+            raise ValueError(f'dump_targets={self.dump_targets!r} must be true or false')
         if not 1 <= self.reproj_refs <= self.lag:
             raise ValueError(f'reproj_refs={self.reproj_refs} must be in [1, lag={self.lag}]: the references are '
                              f'settled keyframes before the target')
@@ -641,9 +705,29 @@ class OnlineConfig:
                 raise ValueError(f'{name}={getattr(self, name)} must lie in (0, 1)')
         if self.window_source not in WINDOW_SOURCES:
             raise ValueError(f'window_source={self.window_source!r} is not one of {WINDOW_SOURCES}')
-        if self.window_source == 'accepted' and self.adapt_style != 'wonline':
-            raise ValueError("window_source='accepted' needs adapt_style 'wonline' - under 'online' the "
+        if self.domain_kf < 0:
+            raise ValueError(f'domain_kf={self.domain_kf} must be >= 0 (0 = no domain phase)')
+        if self.domain_steps < 0:
+            raise ValueError(f'domain_steps={self.domain_steps} must be >= 0 (0 = steps_per_kf)')
+        if self.domain_kf > 0 and self.adapt_style != 'wonline':
+            raise ValueError("domain_kf > 0 needs adapt_style 'wonline' - the domain unit trains on a window of keyframes")
+        if self.anchor_random and (self.select_policy not in ('turns', 'turns_block', 'turn_onsets') or self.select_n < 1 or self.select_k < 1):
+            raise ValueError(f'anchor_random needs a start burst: select_policy turns / turns_block / turn_onsets with select_n >= 1 and '
+                             f'select_k >= 1 (got {self.select_policy!r}, {self.select_n}, {self.select_k})')
+        if self.select_retry and self.select_policy == 'all':
+            raise ValueError("select_retry needs a select_policy other than 'all' - under 'all' every arrival is selected anyway")
+        if self.window_source in ('accepted', 'straights', 'all_units') and self.adapt_style != 'wonline':
+            raise ValueError(f"window_source={self.window_source!r} needs adapt_style 'wonline' - under 'online' the "
                              'window is the arrival alone, so there is nothing to choose')
+        if not 0.0 < self.straight_decay <= 1.0:
+            raise ValueError(f'straight_decay={self.straight_decay} must lie in (0, 1]')
+        if self.straight_draw not in STRAIGHT_DRAWS:
+            raise ValueError(f'straight_draw={self.straight_draw!r} is not one of {STRAIGHT_DRAWS}')
+        if not self.straight_exp_scale > 0:
+            raise ValueError(f'straight_exp_scale={self.straight_exp_scale} must be > 0 (keyframes)')
+        if self.straight_margin < 0 or self.straight_min_len < 1:
+            raise ValueError(f'straight_margin={self.straight_margin} must be >= 0 and straight_min_len='
+                             f'{self.straight_min_len} >= 1')
         for name in ('gate_lo', 'gate_hi'):
             if getattr(self, name) < 0:
                 raise ValueError(f'{name}={getattr(self, name)} must be >= 0 (0 = off)')
